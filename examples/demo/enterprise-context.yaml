@@ -1,0 +1,11 @@
+# Synthetic example. No real company data.
+enterprise_id: sample-food
+reference_year: 2024
+cutoff_date: '2025-06-30'
+measurements_2024:
+  source_evidence_ids: [demo]
+  production:
+    qualified_output_t: 1000
+  water:
+    unit: t
+    withdrawal_total: 1500

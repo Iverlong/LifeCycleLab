@@ -1,0 +1,24 @@
+# Only explicitly versioned source and synthetic examples belong in this repo.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/requirements.txt
+!/lab.py
+!/core/
+!/core/*.py
+!/runtime/
+!/runtime/*.py
+!/runtime/*.mjs
+!/industries/
+!/industries/*.py
+!/datasets/
+!/datasets/background.json
+!/validation/
+!/validation/*.py
+!/examples/
+!/examples/demo/
+!/examples/demo/catalog.csv
+!/examples/demo/enterprise-context.yaml
+!/examples/demo/evidence/
+!/examples/demo/evidence/shared-evidence-index.yaml

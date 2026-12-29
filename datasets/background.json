@@ -1,0 +1,1091 @@
+{
+  "sources": {
+    "RX-WATER": {
+      "title": "恩平市七星坑山泉有限公司扩建项目环境影响报告表",
+      "url": "https://www.enping.gov.cn/attachment/0/195/195691/2377502.pdf",
+      "locator": "第二章表2-3至2-5及扩建项目水平衡图",
+      "basis": "扩建部分原水36312.5 t与清洁用水增量612.4 t对应35000 t产品，合约1.055 kg/kg。仅用于低水耗情景的数量级检查。",
+      "period": "2021-06编制",
+      "limitations": "异厂扩建设计。内部回用和反渗透条件有别。表中电力单位为kW，未作为年用电。"
+    },
+    "RX-TEA": {
+      "title": "广州南沙横沥工业园茶里总部基地项目环境影响报告表",
+      "url": "https://sthjj.gz.gov.cn/attachment/7/7145/7145002/8492507.pdf",
+      "locator": "第二章产品方案、表2-3中茶饮料增量列、制纯水系统用水段",
+      "basis": "年设计17280万瓶×500 mL。茶叶800 t、糖1450 t、苹果汁1300 t，分别折合9.26、16.78、15.05 g/L。新增电500万kWh、生产水247651.8 t，折0.0579 kWh/L和2.87 kg/L。纯水综合产率80%。",
+      "period": "首次发布日期未核，按公开设计工况使用",
+      "limitations": "异厂含糖和甜味剂的茶饮料。原料含水率及果汁浓度未确认。全线电含吹瓶，禁止直接叠加。"
+    },
+    "RX-MULTI": {
+      "title": "河南中沃实业年产20万吨综合饮料及2亿个PET塑料瓶项目环境影响报告表",
+      "url": "https://hbj.jiyuan.gov.cn/14196/17078/17081/17106/P020240724405671902391.pdf",
+      "locator": "表2-1、表2-4、图2-7至2-9及相关工艺说明，第27–29页附近",
+      "basis": "茶和咖啡饮料各4万t/a，茶叶三项合计650 t、生豆2000 t，约16.25和50 g/kg。咖啡烘焙、过滤，茶以约80℃浸提，功能饮调配，均有热杀菌。多线电1500万kWh、蒸汽3万t、新鲜水43万t，对应0.075 kWh、0.15 kg、2.15 kg每kg饮料。",
+      "period": "2024-07编制",
+      "limitations": "异厂设计，含容器制造。多线公用工程只作量级检查。茶叶折作干茶当量，生豆作为黑咖路线参照。"
+    },
+    "RX-BLEND": {
+      "title": "陕西旭远农副产品深加工项目环境影响报告表（报批稿）",
+      "url": "https://www.shangluo.gov.cn/_mediafile/hjj/uploadfile/20201229/1609230861872254.pdf",
+      "locator": "表6及表中蛋白饮料、果汁饮料、碳酸饮料物料平衡，含表20、表22",
+      "basis": "蛋白饮料糖783.85/11204和果汁饮料糖320/8300，约70、38.6 g/kg。碳酸饮料气体投入16.6/8080，约2.05 g/kg，酸、盐、香精等约2.6 g/kg。",
+      "period": "2020-12编制",
+      "limitations": "异厂设计，蛋白饮料为核桃类，未套用核桃投料。糖和气体只提供跨产品情景量级。"
+    },
+    "RX-PROTEIN": {
+      "title": "黄山市公示年产20万吨含乳、茶、果汁饮料项目环境影响报告表",
+      "url": "https://www.huangshan.gov.cn/group1/M00/06/E1/wKgoC2ABVkeAUD6lAF0E2B7s2Ec048.pdf",
+      "locator": "第1章产品方案及表1-5中第3至5组，第5章含乳与植物蛋白工艺",
+      "basis": "含乳饮料5万t配奶粉1600 t，折32 g/kg。假定奶粉与乳当量1比8，则约256 g/kg。植物蛋白饮料3万t配大豆900 t和白砂糖1200 t，约30和40 g/kg。维生素饮料3万t配白砂糖500 t和其他甜味剂，白砂糖约16.7 g/kg。",
+      "period": "公示文件，首次发布日期未核",
+      "limitations": "含乳品为花生与奶粉配方，植物蛋白品另含糖浆。只对照投料数量级，液态奶换算、椰肉用量及甜味体系仍为工程假设。"
+    },
+    "RX-ORANGE": {
+      "title": "重庆武隆·乐源西南果蔬加工产业园项目（一期）环境影响报告表",
+      "url": "https://cqwl.gov.cn/bmjz_sites/bm/sthjj/zwgk_98942/fdzdgknr_98944/zdxmhjyxpj/jsxmhpspqk/202511/P020251215378534743560.pdf",
+      "locator": "表2-10项目物料平衡、图2-3，第36–37页",
+      "basis": "鲜橙10万t对应NFC 1万t、浓缩汁5500 t、冷凝水21700 t。若该冷凝水源自浓缩，则折原汁约37.2%，浓缩脱水率约79.8%。",
+      "period": "2025年公示路径，晚于参考年",
+      "limitations": "异厂多产品方案，按上述条件反推低收率情景与浓缩比例。实际联产比例未知，不能把该厂产能分给2024年产品。"
+    },
+    "INJ": {
+      "url": "https://www.petnology.com/online/news-detail/a-strategy-for-managing-resources-in-the-production-of-preforms",
+      "locator": "A Strategy for Managing Resources in the Production of Preforms，现代注塑系统单位PET能耗段。",
+      "basis": "行业参照420–500 Wh/kg，中点460；电力假定，未证实含全部辅机、压缩空气、厂务或等同国内工况。",
+      "kWh_kg": [
+        0.42,
+        0.46,
+        0.5
+      ],
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "SBM": {
+      "url": "https://esu-services.ch/fileadmin/download/doublet-2012-masterarbeit.pdf#page=16",
+      "locator": "Doublet (2012)，§2.3.2 末段，Helbling (2012)，Rothrist 拉伸吹瓶",
+      "basis": "0.50 L 与 0.75 L 每件电耗。瑞士异厂、瓶型和设备不同，不作硬限或同年度实测，压缩空气边界未匹配。",
+      "kWh_bottle": [
+        0.017,
+        0.026
+      ],
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "BLEND": {
+      "url": "https://www.epa.gov/sites/default/files/documents/Choosing_Right_R22_Retrofit.pdf#page=11",
+      "locator": "Blend Compositions (weight %) 表，FMI 2010，R-407C、R-507A 行",
+      "basis": "仅作名义配比，不知实际复配和分馏。R507按R-507A类比，基准假设R-407C，亦计算偏重高GWP支路。",
+      "R407C": {
+        "HFC32": 0.23,
+        "HFC125": 0.25,
+        "HFC134a": 0.52
+      },
+      "R507A": {
+        "HFC125": 0.5,
+        "HFC143a": 0.5
+      },
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "IPCC79": {
+      "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/3_Volume3/V3_7_Ch7_ODS_Substitutes.pdf#page=52",
+      "locator": "IPCC 2006 V3 7.52 表7.9 工业制冷含食品加工和冷库，7.12–7.14式",
+      "basis": "充装、运行和报废逸散按稳态设备平摊。用不同泄漏率检验设备资料缺口，初充年化。",
+      "charge_kg": [
+        10,
+        800,
+        10000
+      ],
+      "life": [
+        30,
+        20,
+        15
+      ],
+      "fill": [
+        0.005,
+        0.015,
+        0.03
+      ],
+      "operation": [
+        0.07,
+        0.25,
+        0.25
+      ],
+      "remaining": [
+        0.5,
+        0.75,
+        1
+      ],
+      "recovery": [
+        0.9,
+        0.5,
+        0
+      ],
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "EFJRC31": {
+      "url": "https://eplca.jrc.ec.europa.eu/permalink/EF3_1/EF-v3.1.zip",
+      "locator": "欧委会JRC EF 3.1 ILCD/lciamethods/6209b35f-9447-40b5-b68c-a1099e3674a0.xml，版本01.00.000",
+      "basis": "EF3.1气候总指标。按参考流ID和版本核对气体CF。",
+      "sha256": "18763515dd93fabaa7f46b019de30cd521b2036a75a348e5824eeec2225afb27",
+      "limitations": "预表征强度与逐气体流必须分开解释。"
+    },
+    "CHEM": {
+      "url": "https://worldsteel.org/wp-content/uploads/Life-cycle-inventory-LCI-study-2020-data-release-1.pdf#page=57",
+      "locator": "worldsteel LCI, Sodium hydroxide 行",
+      "basis": "EU-28 2019年纯碱液按100% NaOH为0.911 kg CO2e/kg。复合溶液保守按全量等效，替代消毒剂与酸不确定性很大。",
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "NG": {
+      "url": "https://www.nature.com/articles/s41467-020-14606-4",
+      "locator": "2016年供华天然气上游加权与来源区间",
+      "basis": "井口至城市门站21.7 g/MJ，6.2至43.3 g/MJ。制造业燃烧系数另见heat原始来源，不重复计。",
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "REFM": {
+      "url": "https://info.ornl.gov/sites/publications/Files/Pub75272.pdf#page=30",
+      "locator": "ORNL Pub75272 表4 Refrigerant manufacturing emissions，转引IIR(2016)",
+      "basis": "R134a、R410A、R404A的生产代理为5、10.7、16.7 kgCO₂e/kg补充制冷剂。产地未知、替代物与逸散物不等，首装量未年化。",
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "ORJ": {
+      "url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=586",
+      "locator": "USDA SR28 Fruit and Fruit Juices，NDB 09206，Water，100 g食用部分",
+      "basis": "生橙汁水88.30%，用干物分数0.117作反事实。非供应商规格或本地出汁率。",
+      "dry": 0.117,
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "PULP": {
+      "url": "https://www.feedipedia.org/node/679",
+      "locator": "Citrus pulp, fresh，Main constituents，Dry matter % as fed，19个数据点。",
+      "basis": "鲜柑橘湿渣，干物比例记录均值17.5%，样本11.1%至24.9%。湿度随压榨方式变化，范围不是集团物理界，未含干燥过程。",
+      "dry": [
+        0.111,
+        0.175,
+        0.249
+      ],
+      "limitations": "技术参考资料，不代表该企业实耗或合同。"
+    },
+    "AL21": {
+      "url": "https://www.aluminum.org/sites/default/files/2021-10/2021AluminumCanLCAReportFullVersion.pdf#page=19",
+      "locator": "Aluminum Association 与 Sphera，2021 年北美铝饮料罐，执行摘要及表4-1",
+      "basis": "平均13.6美制液量盎司，1000个罐金属12.99 kg，成品空罐至厂门77.1 kg CO₂e。",
+      "limitations": "2016北美行业结构。按质量等比例转换只用于反事实。含罐盖工序及表面处理，不加消费后回收。",
+      "scope": "本地研究，仅引用目录字段或技术数值。"
+    },
+    "milk_components": {
+      "url": "https://dairyprocessinghandbook.tetrapak.com/chapter/chemistry-milk",
+      "locator": "Dairy Processing Handbook / Chemistry of milk，牛奶主要组分表",
+      "basis": "水均值87.5%，总固形物均值13.0%范围10.5–14.5，脂肪3.9%，蛋白3.4%。",
+      "limitations": "各列分别统计均值，不强求水与固形物两列均值同时相加为1。按设定固形物反算水。"
+    },
+    "corrected": {
+      "url": "https://www.journalofdairyscience.org/article/S0022-0302%2824%2900948-2/fulltext",
+      "locator": "Journal of Dairy Science，Effects of calving interval …，牛乳产量的FPCM式",
+      "basis": "百分数输入，校正量与原奶量之比为0.337+0.116×脂肪百分数+0.060×蛋白百分数。",
+      "limitations": "技术换算情景。牧场研究可能使用其他公式，另试1比1与配比变化。"
+    },
+    "ferment": {
+      "url": "https://dairyprocessinghandbook.tetrapak.com/chapter/fermented-milk-products",
+      "locator": "Dairy Processing Handbook / Fermented milk products，Homogenization，Heat treatment",
+      "basis": "酸奶乳基质90–95℃约5分钟，均质20–25 MPa。",
+      "limitations": "加热与均质情景，不作在用设备实测。"
+    },
+    "uht": {
+      "url": "https://dairyprocessinghandbook.tetrapak.com/chapter/long-life-dairy-products",
+      "locator": "Dairy Processing Handbook / Long-life dairy products，间接管式换热流程",
+      "basis": "冷奶约4℃，热回收到约75℃，均质18–25 MPa。",
+      "limitations": "选定热端及综合热回收率作低中高情景。未证具体工厂工艺。"
+    },
+    "dry": {
+      "url": "https://dairyprocessinghandbook.tetrapak.com/chapter/evaporators",
+      "locator": "Dairy Processing Handbook / Evaporators，whole milk、蒸汽与机械再压缩表",
+      "basis": "浓缩终点约48–50%固形物。一至六效示例每kg脱水需0.25至0.08 kg蒸汽。另列机械再压缩0.012 kWh。",
+      "limitations": "热蒸发和机械蒸汽再压缩不能叠加。喷雾干燥另核。"
+    },
+    "comparison": {
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?toc=OJ%3AL%3A2019%3A313%3ATOC&uri=uriserv%3AOJ.L_.2019.313.01.0060.01.ENG",
+      "locator": "EU 2019/2031 §4 表8、9，Official Journal L313/80",
+      "basis": "单一产品≥80%时，按原料吨数计算的年度能耗与排水强度。",
+      "limitations": "实际多线厂不一定可比。按工厂内终端能耗与排水做数量级挑战。不得用于校准单款。",
+      "energy_MWh_t": {
+        "milk": [
+          0.1,
+          0.6
+        ],
+        "cheese": [
+          0.1,
+          0.22
+        ],
+        "powder": [
+          0.2,
+          0.5
+        ],
+        "fermented": [
+          0.2,
+          1.6
+        ]
+      },
+      "sewer_m3_t": {
+        "milk": [
+          0.3,
+          3
+        ],
+        "cheese": [
+          0.75,
+          2.5
+        ],
+        "powder": [
+          1.2,
+          2.7
+        ]
+      }
+    },
+    "liquid_pack": {
+      "url": "https://www.mdpi.com/2313-4321/6/1/20",
+      "locator": "Recycling of Aseptic Beverage Cartons: A Review，§1纸板和铝箔层",
+      "basis": "重量中纸板约75%、铝箔约5%，其余按聚乙烯。",
+      "limitations": "未知具体包装规格、阻隔层厚度及印刷。冷藏纸盒另设无铝情况。"
+    },
+    "primary_metal": {
+      "url": "https://international-aluminium.org/wp-content/uploads/2025/07/AFRY_IAI-Aluminium_ConsolidatedPublicReport_v102.pdf#page=9",
+      "locator": "AFRY / IAI GHG intensity per tonne of primary aluminium (2023) 图",
+      "basis": "原铝示例按电力8.9与直接过程4.1合计13 kgCO₂e/kg。",
+      "limitations": "粗略工艺代理。未另计轧制、复合和加工损失时不能代表成品箔材，另设铝箔加工电。"
+    },
+    "ZQ": {
+      "url": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3028/site/attach/0/91a31dcce06844e184a3876f4bd21885.pdf#page=36",
+      "locator": "2025浙江省用（取）水定额，表C1522、C1523、C1524、C1529与脚注，PDF第36页",
+      "basis": "省内2025参考值。用于跨时、跨业的量级反证。办公含关联的食堂、绿化等综合用水，未获企业对应营业面积或计量。咖啡取萃取工艺系数1.2。",
+      "m3_m2": {
+        "without_water_cooling": [
+          1.85,
+          1.15
+        ],
+        "water_cooled": [
+          3,
+          1.5
+        ]
+      },
+      "m3_t": {
+        "mineral": [
+          2.5,
+          1.6
+        ],
+        "other_water": [
+          2.5,
+          1.8
+        ],
+        "squeeze": [
+          7.5,
+          5.2
+        ],
+        "protein": [
+          5.6,
+          3.3
+        ],
+        "coffee": [
+          5.6,
+          3.3
+        ],
+        "other": [
+          4.3,
+          2.4
+        ]
+      },
+      "limitations": "跨期异地技术参照，不判断法规适用性，口径不等同单条产线。"
+    },
+    "design": {
+      "locator": "技术先验与公式表，按参数键查找，建模前预置",
+      "basis": "无同厂实测的工程假设和化学计量，仅表示所列范围。",
+      "limitations": "情景宽度不是统计置信区间，单参数端点不保证在同一工况可同时达到。"
+    },
+    "polymer_region": {
+      "locator": "NIST Regionalized Plastic Pathways 图16、20、21",
+      "url": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=957284",
+      "basis": "中国工艺的树脂低位情景。",
+      "limitations": "工艺边界、分配与电网不同。"
+    },
+    "pet_bound": {
+      "locator": "石油基PET中国路线图6c",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269573/",
+      "basis": "石油路线取4.99 kg CO₂e/kg。",
+      "limitations": "牌号、增黏和背景工艺不确定。"
+    },
+    "pe_bound": {
+      "locator": "中国塑料物质流研究摘要",
+      "url": "https://www.sciencedirect.com/science/article/pii/S092134492200009X",
+      "basis": "综合PE高位3.43 kg CO₂e/kg。",
+      "limitations": "综合PE并非明确的高密度牌号或膜料。"
+    },
+    "background/water": {
+      "url": "https://www.sciencedirect.com/science/article/pii/S0048969723077203",
+      "title": "中国给水厂排放清单研究（Science of the Total Environment）",
+      "locator": "引言，转引 Ma 等（2022）中国城市供水强度",
+      "basis": "2018 年中国城市供水 0.377 kg CO₂e/m³，按 1,000 kg/m³ 折算。低高取 0.1 和 0.7 kg/m³ 作泵送及处理强度压力。",
+      "limitations": "仅乘厂外供水量。自取天然水的泵送及处理应在厂内用电计入。非本地水厂。"
+    },
+    "background/power": {
+      "url": "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202510/W020251024569470952545.pdf",
+      "title": "生态环境部等三部门《2024 年全国电力碳足迹因子》",
+      "locator": "第 1 页表 1，全国",
+      "basis": "2024 年全国平均 0.5777 kg CO₂e/kWh，供电全周期，含输配电。未知省网用全国值，低高按 ±0.15 取整，模拟电源结构差异。",
+      "limitations": "未绑定生产地、购电合约或自发电。不另加输配电或线损。两端为压力值。"
+    },
+    "background/heat": {
+      "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_2_Ch2_Stationary_Combustion.pdf",
+      "title": "IPCC 2006 制造业固定燃烧因子与 Gan 等中国天然气上游研究",
+      "locator": "卷 2 第 2 章表 2.3 Natural Gas 行",
+      "basis": "燃烧CO₂ 56.1 g/MJ，CH₄ 1 mg/MJ与N₂O 0.1 mg/MJ。供气和效率单列。",
+      "limitations": "仅制造业燃气燃烧，本地供汽结构未知。"
+    },
+    "background/tea": {
+      "url": "https://www.mdpi.com/2073-4395/13/2/364",
+      "title": "Agronomy 2023，陕西汉中小农户绿茶生命周期研究",
+      "locator": "摘要及分阶段结果，cultivation 和 processing",
+      "basis": "每 kg 干茶取种植 6.97 加制茶 7.94，剔除零售包装、流通、冲泡、弃置。低位假设减半，高位参照另一中国茶区工厂门研究。",
+      "limitations": "仅一地小农户绿茶，设备及煤耗偏高。外推其他茶种、产季和制茶技术有误差。萃取另计。"
+    },
+    "background/coffee": {
+      "url": "https://www.cirad.fr/en/content/download/10269/file/6616f02f9f833299c0318870_V1.1.GreenCoffee_ISIC_Cirad.Feb.2024.pdf",
+      "title": "CIRAD / ISIC（2024）生咖啡豆生命周期综述",
+      "locator": "摘要和第 23 页图 3，34 项研究",
+      "basis": "每 kg 生豆采用跨研究中位数 3.6，低高为文献极值 0.15 和 14.5。未包括本模型的烘焙、萃取。",
+      "limitations": "研究间土地利用变化、初加工和运输截止点不一。极端值表示方法及产区压力。"
+    },
+    "background/sugar": {
+      "url": "https://www.mdpi.com/1996-1073/15/24/9515",
+      "title": "Energies 2022，泰国甘蔗精糖联产研究",
+      "locator": "表 5 下方精制糖单位结果，BSL 和 SL2",
+      "basis": "BSL 662 kg CO₂e/t 精糖折为 0.662。低位为 SL2 的 446 kg/t，高位按额外化石供能压力设为 1.2。",
+      "limitations": "泰国糖电联产，副产品分配和蔗叶处理不同。外推中国糖及糖浆干物质，未另计精制。"
+    },
+    "background/milk": {
+      "url": "https://ccafs.cgiar.org/resources/publications/greenhouse-gas-emissions-chinese-dairy-farms-and-potential-reduction",
+      "title": "CGIAR / CCAFS，中国奶牛场排放及减排潜力",
+      "locator": "摘要，181 家牧场年平均及样本范围",
+      "basis": "校正乳按0.82、1.95、5.09 kgCO₂e/kg，另依脂肪及蛋白换算。",
+      "limitations": "未核奶源地、饲料及粪污管理。以牧场交付为界，不含本厂热处理，不直接用于奶粉。"
+    },
+    "background/fruit": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26527344/",
+      "title": "中国五类鲜果代表性果园生命周期清单研究",
+      "locator": "Farm and product carbon footprints of China’s fruit production，表 4，CFp",
+      "basis": "每 kg 鲜果取五类均值的中位数 0.24。低位用橙 0.14，高位取四川丹棱柑橘调查 642 kg/t。仅果园阶段。",
+      "limitations": "果种混用代理，不能代表特定果园或蔬菜。果汁得率、入厂运输、榨汁及浓缩另计。"
+    },
+    "background/soy": {
+      "url": "https://www.mdpi.com/2304-8158/15/11/1979",
+      "title": "Foods 2026，中国大豆生产碳足迹时空分析",
+      "locator": "摘要、图 5 和结论，2014–2023 年十个主产省",
+      "basis": "国产大豆生产单位产量平均 0.25 kg CO₂e/kg，采用文中范围 0.13 至 0.46。",
+      "limitations": "未覆盖进口大豆及相关土地转换风险。生豆榨浆和制饮另计。"
+    },
+    "background/coconut": {
+      "url": "https://apps.carboncloud.com/climatehub/agricultural-reports/benchmarks/455e81bb-073d-4ed8-9440-1db1cf1f4b62",
+      "title": "CarbonCloud 菲律宾椰子农场基准和 FAO 整果构成表",
+      "locator": "Footprint at farm 及 FAO Tropical Palms 表 9-10",
+      "basis": "农场椰子 0.52 kg CO₂e/kg。假设为带皮整果，湿椰肉占 28%，全部负担归肉得 1.86。低位椰水与肉质量分配，高位可用肉仅 20%。",
+      "limitations": "数据库的去皮口径和年份未核，分配是工程假设。椰肉至椰浆的损耗和能耗另计。"
+    },
+    "background/additive": {
+      "url": "https://www.citribel.com/wp-content/uploads/2024/02/Citribel_Sustainability-Report-2023.pdf",
+      "title": "Citribel 2023 可持续发展报告，无水柠檬酸代理",
+      "locator": "PDF 第 26 页，EF 3.1 Climate Change，Citric Acid Anhydrous",
+      "basis": "无水柠檬酸每 kg 为 2.08，作为混合辅料占位。低高假设 1 和 12，分别模拟简单盐类与多步加工。",
+      "limitations": "未核实际配方。酸、盐、香精和维生素不能视为等价，区间为工程压力，可能漏掉高强度微量成分。"
+    },
+    "background/co2": {
+      "url": "https://ens.dk/media/4258/download",
+      "title": "丹麦能源署工业二氧化碳液化能耗资料",
+      "locator": "第 27 页表 5，-28 ℃、15 bar 液化",
+      "basis": "副产气按无上游负担，从净化和液化电开始。",
+      "limitations": "未核食品级提纯、气源分摊和供应端逸散。仅制备，运输与工厂放空另计，无固碳抵扣。"
+    },
+    "background/vent": {
+      "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter07.pdf",
+      "title": "IPCC AR6 WGI 第七章，CO₂ 参考物质",
+      "locator": "表 7.15，GWP100 CO₂",
+      "basis": "化石二氧化碳放空 1 kg 计 1 kg CO₂e，三情景相同。",
+      "limitations": "只乘厂内实际或假设放空量。气源假定化石，留存产品内部分不作本阶段排放或负排放。"
+    },
+    "background/waste": {
+      "url": "https://www.unescap.org/sites/default/d8files/event-documents/241010_Main%20Contents%20of%202006%20IPCC%20GL%28Waste%29.pdf",
+      "title": "联合国亚太经社会培训教材引 IPCC 2006 生活有机固废堆肥因子",
+      "locator": "第 14 页，第 2.2 节转载表 4.1，Composting 湿重列",
+      "basis": "每 kg 湿有机废物堆肥逸出 CH₄ 4 g 和 N₂O 0.24 g。用 AR6 的 27 和 273 表征得 0.17352。低高取两气体下界和上界组合。",
+      "limitations": "只表征堆肥直接排放，厂外辅助能耗未计。茶渣果渣去向未核，不给替代收益，不用于包装废料。"
+    },
+    "background/effluent": {
+      "url": "https://www.sciencedirect.com/science/article/pii/S0147651323005110",
+      "title": "中国污水厂生命周期与统计数据研究（Ecotoxicology and Environmental Safety 2023）",
+      "locator": "Highlights 和摘要，17 个样本厂及全国均值",
+      "basis": "全国平均 0.88 kg CO₂e/m³，样本 0.29 至 1.18，按废水 1,000 kg/m³ 换算。",
+      "limitations": "仅用于纳管后处理。厂内预处理单列，工业废水污染负荷与市政水不同。"
+    },
+    "background/pet": {
+      "url": "https://esu-services.ch/fileadmin/download/ulrich-2026-FOEN-LCI%20of%20plastics.pdf",
+      "title": "ESU-services / FOEN（2026）Life cycle inventories of plastics",
+      "locator": "表 5.1 Polyethylene terephthalate, this study，IPCC 2021",
+      "basis": "取欧洲原生 PET 树脂 2.6 kg CO₂e/kg。低高为两项独立中国情景研究的 1.92 和 4.99。",
+      "limitations": "跨地区及工艺代理。未指定瓶级黏度、增黏和再生比例，不含注塑与吹瓶。"
+    },
+    "background/hdpe": {
+      "url": "https://esu-services.ch/fileadmin/download/ulrich-2026-FOEN-LCI%20of%20plastics.pdf",
+      "title": "ESU-services / FOEN（2026）Life cycle inventories of plastics",
+      "locator": "表 5.1 HDPE, this study，IPCC 2021",
+      "basis": "取欧洲 HDPE 树脂 2.3 kg CO₂e/kg。低位为中国地区 HDPE 模型 1.52，高位为中国综合 PE 模型 3.43。",
+      "limitations": "盖材牌号、聚丙烯替代和树脂产地未核。仅树脂，盖成型用电另列。"
+    },
+    "background/film": {
+      "url": "https://esu-services.ch/fileadmin/download/ulrich-2026-FOEN-LCI%20of%20plastics.pdf",
+      "title": "ESU-services / FOEN（2026）LDPE 树脂与挤膜用电假设",
+      "locator": "表 5.1 LDPE, this study，IPCC 2021",
+      "basis": "LDPE原生树脂。挤膜用电单列。",
+      "limitations": "含制膜，不再加挤膜电。标签与外包膜合用 LDPE 代理，未核印刷、油墨、胶及复合层。"
+    },
+    "background/carton": {
+      "title": "天工公开库中国瓦楞纸箱 2017，按 AR6 主要温室气体局部表征",
+      "locator": "b0a8d882-9859-4069-b59b-90dd19dc98a0@01.01.000，data.items，1 kg 成箱",
+      "basis": "天工公开瓦楞纸箱，气候项按21条命中的流与EF系数折算，不另加制浆。",
+      "limitations": "本地清单截面，时间与再生浆比有限。上下端为气候表征压力，未逐气体缩放。",
+      "raw_sha256": "1bd0e316315b34bce7f9589fe2622da608b6bf0941ef1939d3bdc14ee6d24f0f"
+    },
+    "background/glass": {
+      "url": "https://www.tandfonline.com/doi/full/10.1080/17583004.2026.2744789",
+      "title": "中国日用与容器玻璃行业生命周期研究（Carbon Management，2026）",
+      "locator": "2023 基准年，cradle-to-gate intensity 与生产阶段对照段",
+      "basis": "原料开采运输与制造合计 1.04 t CO₂/t 玻璃，等于 1.04 kg CO₂/kg。低高按 −30% 和 +40% 模拟碎玻璃率与燃料差异。",
+      "limitations": "行业混合口径，以 CO₂ 近似 CO₂e，其他温室气体可能漏计。含玻璃成型，不含瓶盖、装饰和入厂配送。"
+    },
+    "background/freight": {
+      "url": "https://www.miit.gov.cn/cms_files/filemanager/1226211233/attach/20261/b2d61ba75bec4c598fa8e09f40cc1913.pdf",
+      "title": "T/CANSI 162—2025 引用《中国产品全生命周期温室气体排放系数集（2022）》",
+      "locator": "PDF 第 32 页表 B.2，道路交通及重型、轻型货车",
+      "basis": "道路平均 0.074 kg CO₂e/(t·km)。重卡 0.049、轻卡 0.083 作低高情景。质量 kg 除 1,000 后乘道路里程。",
+      "limitations": "通用公路系数，完整燃料上游边界未单独核验。不再加柴油。未覆盖海运、冷链及实际返空率。"
+    }
+  },
+  "factors": {
+    "water": {
+      "unit": "kg",
+      "values": [
+        0.0001,
+        0.000377,
+        0.0007
+      ],
+      "label": "市政新水",
+      "sources": [
+        "background/water"
+      ],
+      "grade": "E4",
+      "meaning": "2018 年中国城市供水 0.377 kg CO₂e/m³，按 1,000 kg/m³ 折算。低高取 0.1 和 0.7 kg/m³ 作泵送及处理强度压力。",
+      "role": "proxy"
+    },
+    "power": {
+      "unit": "kWh",
+      "values": [
+        0.43,
+        0.5777,
+        0.73
+      ],
+      "label": "公共电网供电",
+      "sources": [
+        "background/power"
+      ],
+      "grade": "E3",
+      "meaning": "2024 年全国平均 0.5777 kg CO₂e/kWh，供电全周期，含输配电。未知省网用全国值，低高按 ±0.15 取整，模拟电源结构差异。",
+      "role": "proxy"
+    },
+    "tea": {
+      "unit": "kg",
+      "values": [
+        7.5,
+        14.91,
+        23.5
+      ],
+      "label": "干茶",
+      "sources": [
+        "background/tea"
+      ],
+      "grade": "E4",
+      "meaning": "每 kg 干茶取种植 6.97 加制茶 7.94，剔除零售包装、流通、冲泡、弃置。低位假设减半，高位参照另一中国茶区工厂门研究。",
+      "role": "proxy"
+    },
+    "coffee": {
+      "unit": "kg",
+      "values": [
+        0.15,
+        3.6,
+        14.5
+      ],
+      "label": "咖啡生豆",
+      "sources": [
+        "background/coffee"
+      ],
+      "grade": "E4",
+      "meaning": "每 kg 生豆采用跨研究中位数 3.6，低高为文献极值 0.15 和 14.5。未包括本模型的烘焙、萃取。",
+      "role": "proxy"
+    },
+    "sugar": {
+      "unit": "kg",
+      "values": [
+        0.446,
+        0.662,
+        1.2
+      ],
+      "label": "精糖",
+      "sources": [
+        "background/sugar"
+      ],
+      "grade": "E4",
+      "meaning": "BSL 662 kg CO₂e/t 精糖折为 0.662。低位为 SL2 的 446 kg/t，高位按额外化石供能压力设为 1.2。",
+      "role": "proxy"
+    },
+    "milk": {
+      "unit": "kg",
+      "values": [
+        0.82,
+        1.95,
+        5.09
+      ],
+      "label": "脂肪蛋白校正乳",
+      "sources": [
+        "background/milk"
+      ],
+      "grade": "E4",
+      "meaning": "校正乳按0.82、1.95、5.09 kgCO₂e/kg，另依脂肪及蛋白换算。",
+      "role": "proxy"
+    },
+    "fruit": {
+      "unit": "kg",
+      "values": [
+        0.14,
+        0.24,
+        0.642
+      ],
+      "label": "果蔬原料",
+      "sources": [
+        "background/fruit"
+      ],
+      "grade": "E4",
+      "meaning": "每 kg 鲜果取五类均值的中位数 0.24。低位用橙 0.14，高位取四川丹棱柑橘调查 642 kg/t。仅果园阶段。",
+      "role": "proxy"
+    },
+    "soy": {
+      "unit": "kg",
+      "values": [
+        0.13,
+        0.25,
+        0.46
+      ],
+      "label": "大豆",
+      "sources": [
+        "background/soy"
+      ],
+      "grade": "E3",
+      "meaning": "国产大豆生产单位产量平均 0.25 kg CO₂e/kg，采用文中范围 0.13 至 0.46。",
+      "role": "proxy"
+    },
+    "coconut": {
+      "unit": "kg",
+      "values": [
+        0.98,
+        1.86,
+        2.6
+      ],
+      "label": "鲜椰肉",
+      "sources": [
+        "background/coconut"
+      ],
+      "grade": "E5",
+      "meaning": "农场椰子 0.52 kg CO₂e/kg。假设为带皮整果，湿椰肉占 28%，全部负担归肉得 1.86。低位椰水与肉质量分配，高位可用肉仅 20%。",
+      "role": "proxy"
+    },
+    "additive": {
+      "unit": "kg",
+      "values": [
+        1,
+        2.08,
+        12
+      ],
+      "label": "复合辅料代理",
+      "sources": [
+        "background/additive"
+      ],
+      "grade": "E5",
+      "meaning": "无水柠檬酸每 kg 为 2.08，作为混合辅料占位。低高假设 1 和 12，分别模拟简单盐类与多步加工。",
+      "role": "proxy"
+    },
+    "vent": {
+      "unit": "kg",
+      "values": [
+        1,
+        1.0,
+        1
+      ],
+      "label": "充气损耗放空",
+      "sources": [
+        "background/vent",
+        "EFJRC31"
+      ],
+      "grade": "E3",
+      "meaning": "化石二氧化碳放空 1 kg 计 1 kg CO₂e，三情景相同。",
+      "role": "proxy",
+      "gases": [
+        {
+          "id": "08a91e70-3ddc-11dd-923d-0050c2490048",
+          "version": "03.00.004",
+          "name": "CO2",
+          "kg": 1.0,
+          "cf": 1.0
+        }
+      ]
+    },
+    "waste": {
+      "unit": "kg",
+      "values": [
+        0.01719,
+        0.17352,
+        0.3798
+      ],
+      "label": "湿有机物堆肥",
+      "sources": [
+        "background/waste",
+        "EFJRC31"
+      ],
+      "grade": "E4",
+      "meaning": "每 kg 湿有机废物堆肥逸出 CH₄ 4 g 和 N₂O 0.24 g。用 AR6 的 27 和 273 表征得 0.17352。低高取两气体下界和上界组合。",
+      "role": "proxy",
+      "gases": [
+        {
+          "id": "fe0acd60-3ddc-11dd-a8e8-0050c2490048",
+          "version": "03.00.004",
+          "name": "CH4b",
+          "kg": 0.004,
+          "cf": 27.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+          "version": "03.00.004",
+          "name": "N2O",
+          "kg": 0.00024,
+          "cf": 273.0
+        }
+      ]
+    },
+    "effluent": {
+      "unit": "kg",
+      "values": [
+        0.00029,
+        0.00088,
+        0.00118
+      ],
+      "label": "污水处理服务",
+      "sources": [
+        "background/effluent"
+      ],
+      "grade": "E4",
+      "meaning": "全国平均 0.88 kg CO₂e/m³，样本 0.29 至 1.18，按废水 1,000 kg/m³ 换算。",
+      "role": "proxy"
+    },
+    "pet": {
+      "unit": "kg",
+      "values": [
+        1.92,
+        2.6,
+        4.99
+      ],
+      "label": "PET树脂",
+      "sources": [
+        "background/pet",
+        "polymer_region",
+        "pet_bound"
+      ],
+      "grade": "E4",
+      "meaning": "取欧洲原生 PET 树脂 2.6 kg CO₂e/kg。低高为两项独立中国情景研究的 1.92 和 4.99。",
+      "role": "proxy"
+    },
+    "hdpe": {
+      "unit": "kg",
+      "values": [
+        1.52,
+        2.3,
+        3.43
+      ],
+      "label": "HDPE树脂",
+      "sources": [
+        "background/hdpe",
+        "polymer_region",
+        "pe_bound"
+      ],
+      "grade": "E4",
+      "meaning": "取欧洲 HDPE 树脂 2.3 kg CO₂e/kg。低位为中国地区 HDPE 模型 1.52，高位为中国综合 PE 模型 3.43。",
+      "role": "proxy"
+    },
+    "carton": {
+      "unit": "kg",
+      "values": [
+        0.72,
+        1.0311149202503544,
+        1.34
+      ],
+      "label": "瓦楞纸箱",
+      "sources": [
+        "background/carton",
+        "EFJRC31"
+      ],
+      "grade": "E4",
+      "meaning": "天工公开瓦楞纸箱，气候项按21条命中的流与EF系数折算，不另加制浆。",
+      "role": "proxy",
+      "gases": [
+        {
+          "id": "08a91e70-3ddc-11dd-923d-0050c2490048",
+          "version": "03.00.004",
+          "name": "carbon dioxide (fossil)",
+          "kg": 0.9458230553936896,
+          "cf": 1.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-923e-0050c2490048",
+          "version": "03.00.004",
+          "name": "carbon dioxide (fossil)",
+          "kg": 2.762497834600987e-09,
+          "cf": 1.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+          "version": "03.00.004",
+          "name": "nitrous oxide",
+          "kg": 4.5210817140210625e-06,
+          "cf": 273.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-94c5-0050c2490048",
+          "version": "03.00.004",
+          "name": "nitrous oxide",
+          "kg": 2.69114698759161e-07,
+          "cf": 273.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-94c6-0050c2490048",
+          "version": "03.00.004",
+          "name": "nitrous oxide",
+          "kg": 4.818903490922569e-06,
+          "cf": 273.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-9610-0050c2490048",
+          "version": "03.00.004",
+          "name": "methane (fossil)",
+          "kg": 0.002738979567315764,
+          "cf": 29.8
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-9611-0050c2490048",
+          "version": "03.00.004",
+          "name": "methane (fossil)",
+          "kg": 5.4245112736557756e-12,
+          "cf": 29.8
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-9680-0050c2490048",
+          "version": "03.00.004",
+          "name": "FC-14",
+          "kg": 3.0223324189197157e-17,
+          "cf": 7380.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-9c12-0050c2490048",
+          "version": "03.00.004",
+          "name": "carbon dioxide (fossil)",
+          "kg": 0.00023779746388364624,
+          "cf": 1.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-9c13-0050c2490048",
+          "version": "03.00.004",
+          "name": "carbon dioxide (fossil)",
+          "kg": 0.000540235108028642,
+          "cf": 1.0
+        },
+        {
+          "id": "0bea8c86-83f3-4ddd-b817-84cd84535d2b",
+          "version": "00.00.002",
+          "name": "nitrous oxide",
+          "kg": 3.973782854269696e-17,
+          "cf": 273.0
+        },
+        {
+          "id": "29061478-6556-11dd-ad8b-0800200c9a66",
+          "version": "03.01.004",
+          "name": "nitrous oxide",
+          "kg": 1.6493129480298093e-12,
+          "cf": 273.0
+        },
+        {
+          "id": "4d9a8790-3ddd-11dd-9219-0050c2490048",
+          "version": "03.00.004",
+          "name": "ethane",
+          "kg": 1.5667252895743017e-18,
+          "cf": 0.437
+        },
+        {
+          "id": "4d9a8790-3ddd-11dd-921b-0050c2490048",
+          "version": "03.00.004",
+          "name": "ethane",
+          "kg": 3.3698075637614886e-08,
+          "cf": 0.437
+        },
+        {
+          "id": "a03c5c88-dfaa-4a2a-9a5d-b6cfc55c5cd2",
+          "version": "03.01.004",
+          "name": "Carbon dioxide (land use change)",
+          "kg": 2.2945795833445174e-09,
+          "cf": 1.0
+        },
+        {
+          "id": "d0f8056e-dc09-45eb-9590-ed4c7b5ed3f5",
+          "version": "03.00.004",
+          "name": "carbon dioxide (fossil)",
+          "kg": 2.5136914932376775e-08,
+          "cf": 1.0
+        },
+        {
+          "id": "faf1f72c-95d1-4c01-a2ca-679956c491a8",
+          "version": "03.00.004",
+          "name": "methane (fossil)",
+          "kg": 1.4653339549109814e-07,
+          "cf": 29.8
+        },
+        {
+          "id": "fe0acd60-3ddc-11dd-a8e6-0050c2490048",
+          "version": "03.00.004",
+          "name": "methane (fossil)",
+          "kg": 3.680093052809689e-12,
+          "cf": 29.8
+        },
+        {
+          "id": "fe0acd60-3ddc-11dd-a8e8-0050c2490048",
+          "version": "03.00.004",
+          "name": "methane (biogenic)",
+          "kg": 9.797946958800346e-06,
+          "cf": 27.0
+        },
+        {
+          "id": "fe0acd60-3ddc-11dd-aae9-0050c2490048",
+          "version": "03.00.004",
+          "name": "propane",
+          "kg": 2.191641384524589e-12,
+          "cf": 0.02
+        },
+        {
+          "id": "fe0acd60-3ddc-11dd-af02-0050c2490048",
+          "version": "03.00.004",
+          "name": "chloroform",
+          "kg": 2.4204768829319183e-15,
+          "cf": 20.6
+        }
+      ]
+    },
+    "glass": {
+      "unit": "kg",
+      "values": [
+        0.73,
+        1.04,
+        1.46
+      ],
+      "label": "包装玻璃",
+      "sources": [
+        "background/glass"
+      ],
+      "grade": "E4",
+      "meaning": "原料开采运输与制造合计 1.04 t CO₂/t 玻璃，等于 1.04 kg CO₂/kg。低高按 −30% 和 +40% 模拟碎玻璃率与燃料差异。",
+      "role": "proxy"
+    },
+    "freight": {
+      "unit": "tkm",
+      "values": [
+        0.049,
+        0.074,
+        0.083
+      ],
+      "label": "公路货运",
+      "sources": [
+        "background/freight"
+      ],
+      "grade": "E4",
+      "meaning": "道路平均 0.074 kg CO₂e/(t·km)。重卡 0.049、轻卡 0.083 作低高情景。质量 kg 除 1,000 后乘道路里程。",
+      "role": "proxy"
+    },
+    "resinfilm": {
+      "unit": "kg",
+      "values": [
+        1.94,
+        2.4,
+        3.43
+      ],
+      "label": "薄膜LDPE树脂",
+      "sources": [
+        "background/film",
+        "polymer_region",
+        "pe_bound"
+      ],
+      "grade": "E4",
+      "meaning": "仅树脂，挤膜用电分开按同一供电源重算。",
+      "role": "proxy"
+    },
+    "gas_supply": {
+      "unit": "MJ",
+      "values": [
+        0.0062,
+        0.0217,
+        0.0433
+      ],
+      "label": "燃气上游",
+      "sources": [
+        "NG"
+      ],
+      "grade": "E4",
+      "meaning": "低位热值，井口至城市门站，不含燃烧。",
+      "role": "proxy"
+    },
+    "gas_burn": {
+      "unit": "MJ",
+      "values": [
+        0.056157099999999995,
+        0.056157099999999995,
+        0.056157099999999995
+      ],
+      "label": "燃气燃烧",
+      "sources": [
+        "background/heat",
+        "EFJRC31"
+      ],
+      "grade": "E3",
+      "meaning": "仅厂内气体排放，不含供应。",
+      "role": "proxy",
+      "gases": [
+        {
+          "id": "08a91e70-3ddc-11dd-923d-0050c2490048",
+          "version": "03.00.004",
+          "name": "CO2",
+          "kg": 0.0561,
+          "cf": 1.0
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-9610-0050c2490048",
+          "version": "03.00.004",
+          "name": "CH4f",
+          "kg": 1e-06,
+          "cf": 29.8
+        },
+        {
+          "id": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+          "version": "03.00.004",
+          "name": "N2O",
+          "kg": 1e-07,
+          "cf": 273.0
+        }
+      ]
+    },
+    "cip": {
+      "unit": "kg",
+      "values": [
+        0.5,
+        0.911,
+        2.5
+      ],
+      "label": "清洗药剂",
+      "sources": [
+        "CHEM"
+      ],
+      "grade": "E5",
+      "meaning": "NaOH纯质当量，替代配方与浓度做假设。",
+      "role": "proxy"
+    },
+    "make": {
+      "unit": "kg",
+      "values": [
+        5.0,
+        10.7,
+        16.7
+      ],
+      "label": "制冷剂生产",
+      "sources": [
+        "REFM"
+      ],
+      "grade": "E5",
+      "meaning": "每kg购入量，按其他牌号制造强度。",
+      "role": "proxy"
+    },
+    "leak": {
+      "unit": "kg",
+      "values": [
+        1907.93,
+        1907.93,
+        1907.93
+      ],
+      "label": "制冷剂逸散",
+      "sources": [
+        "BLEND",
+        "EFJRC31"
+      ],
+      "grade": "E5",
+      "meaning": "R407C按组分分列。回收不抵扣。",
+      "role": "proxy",
+      "gases": [
+        {
+          "id": "4d9a8790-3ddd-11dd-9ca4-0050c2490048",
+          "version": "03.00.004",
+          "name": "HFC-32",
+          "kg": 0.23,
+          "cf": 771.0
+        },
+        {
+          "id": "fe0acd60-3ddc-11dd-a3ea-0050c2490048",
+          "version": "03.00.004",
+          "name": "HFC-125",
+          "kg": 0.25,
+          "cf": 3740.0
+        },
+        {
+          "id": "fe0acd60-3ddc-11dd-a6d2-0050c2490048",
+          "version": "03.00.004",
+          "name": "HFC-134a",
+          "kg": 0.52,
+          "cf": 1530.0
+        }
+      ]
+    },
+    "metal": {
+      "unit": "kg",
+      "values": [
+        4.0,
+        13.0,
+        21.0
+      ],
+      "label": "原铝",
+      "sources": [
+        "primary_metal",
+        "design"
+      ],
+      "grade": "E5",
+      "meaning": "质量强度，用电来源作两端压力，不含制罐和轧制。",
+      "role": "proxy"
+    },
+    "can": {
+      "unit": "kg",
+      "values": [
+        3.0,
+        5.935334872979214,
+        15.0
+      ],
+      "label": "铝空罐含盖",
+      "sources": [
+        "AL21",
+        "design"
+      ],
+      "grade": "E5",
+      "meaning": "北美罐平均门到上游代理。端点为材料结构假设。",
+      "role": "proxy"
+    }
+  }
+}
