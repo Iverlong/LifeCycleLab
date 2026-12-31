@@ -97,11 +97,35 @@ def admitted(policy):
         if n>1:issues.append(dict(key=k,reason='多个候选总表待核归属，不择优或叠加'))
     for x in checks:
         if abs(x['residual'])>1.e-7:issues.append(dict(key=x['table'],reason='分项和不等于总表，不进入绝对等式'))
-    return dict(tables=tables,measurements=clean,windows=windows,checks=checks,issues=issues,
+    from .structured import measured
+    return dict(tables=tables,measurements=clean,windows=windows,checks=checks,issues=issues,linked=measured(policy),
                 method='反推分母时固定总数，按输入数值显示的最后一位作半格压力，忽略尾零和二次舍入会改变交集。只用于检验，不作为实绩。')
 
 
 def analyze(items,bundles,lib,ledger,*,full=True):
+    from .structured import branches
+    main=_single(items,bundles,lib,ledger,full=full)
+    extra=branches(ledger) if 'linked'in ledger else []
+    if not extra:return main
+    blocks=dict(main.get('blocks',{}))
+    alternatives={}
+    for descriptor,tables in extra:
+        prefix=descriptor['id']
+        trial=_single(items,bundles,lib,tables,full=full)
+        alternatives[prefix]=dict(descriptor=descriptor,status=trial['status'],windows=tables['windows'],
+                                  basis=trial.get('shape'),reason=trial.get('reason'))
+        for key,block_ in trial.get('blocks',{}).items():
+            ref=prefix+'_'+key
+            require(ref not in blocks,'scope alias')
+            blocks[ref]=dict(block_,premise=prefix,roster=key)
+            if block_.get('other'):blocks[ref]['other']=prefix+'_'+block_['other']
+    if not blocks:return dict(main,alternatives=alternatives)
+    return dict(status='conditional',primary={k:v for k,v in main.items()if k!='blocks'},
+         alternatives=alternatives,blocks=blocks,
+         caveat='只按各自的期间、范围和观测层分别投影。若同范围分母窗口互斥，任何分支都不能支持全表共同解。非生产统计。')
+
+
+def _single(items,bundles,lib,ledger,*,full=True):
     window=ledger['windows'];observed=ledger['measurements']
     if not window:return dict(status='no_denominator',reason='无同年同口径的合格产出量或可测试的分母，无法建立年度联合约束。')
     lo=max(v['bounds'][0]for v in window);hi=min(v['bounds'][1]for v in window)
@@ -129,7 +153,7 @@ def analyze(items,bundles,lib,ledger,*,full=True):
                 suspended.append(dict(key=key,reason='partial_measurement',target=v));continue
             if not any(x['meters'][key]>1.e-14 for x in cases):
                 suspended.append(dict(key=key,reason='positive_total_but_no_technology'if v>0 else 'identically_zero',target=v));continue
-            eligible.append(dict(key=key,unit=z['unit'],parts=[dict(meter=key)],low=v,high=v,
+            eligible.append(dict(key=key,unit=z['unit'],parts=[dict(meter=key)],low=z.get('low',v),high=z.get('high',v),
                 normal=max(v,1.),elastic=v,source=z['source']))
         prior=dict(members=sorted(members),cases=len(cases),suspended=suspended,
              incompatible_by_absence=any(v['reason']=='positive_total_but_no_technology'for v in suspended))

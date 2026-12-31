@@ -1,0 +1,18 @@
+enterprise_id: sample-food
+cutoff_date: '2025-06-30'
+measurements_2024:
+  source_evidence_ids:
+  - demo
+  production:
+    qualified_output_t: 1000
+  water:
+    unit: t
+    withdrawal_total: 1500
+reference_period: 2024年度
+context_revision: 1
+blind_mode: false
+blind_policy: 引用前核对来源范围
+frozen_inputs:
+  catalog.csv: sha256:eee777999dd4067e1ff9e1c0d2565e67b30cf862381b8801f87a9a166a4907d0
+  evidence/shared-evidence-index.yaml: sha256:1b19c2817851db96ef867872e888d3f1a52e6f61aeb32d73cbd69f561076e148
+context_hash: sha256:fe54aabd3a9a782bd902cd0d4013a0433456c5be9c716890c40ecf38e1d869fd

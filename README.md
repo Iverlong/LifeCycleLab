@@ -1,10 +1,20 @@
 # LifeCycleLab
 
-**面向企业产品目录的生命周期评价（LCA）研究工具**　·　[v0.1.0](https://github.com/Iverlong/LifeCycleLab/releases/tag/v0.1.0)　·　Python 3.12　·　Node.js 24
+**面向企业产品目录的生命周期评价（LCA）研究工具**　·　[v0.2.0](https://github.com/Iverlong/LifeCycleLab/releases/tag/v0.2.0)　·　Python 3.12　·　Node.js 24
 
 给定一份企业台账，LifeCycleLab 为每条产品记录建立从原料到厂门的气候影响模型，并检查这些工艺假设能否共同解释企业披露的资源用量。当结论对某个假设敏感时，它会生成具体的补证建议。
 
 [快速运行](#快速运行) · [读懂结果](#读懂结果) · [接入企业台账](#接入企业台账) · [架构与验证](#架构与验证) · [适用边界](#适用边界)
+
+## 选择入口
+
+| 我手头有什么 | 从这里开始 | 需要天工 CLI |
+| --- | --- | --- |
+| 已有可复算模型，想找出计算矛盾 | [独立验证器](verifier/README.md) · [示例数据](examples/replay) | 否 |
+| 旧格式的已封存企业台账 | [格式兼容层](compatibility/README.md) · [示例台账](examples/legacy) | 否 |
+| 企业目录，想生成饮品或乳品模型 | [K2b 建模](#快速运行) · [示例台账](examples/demo) | 是 |
+
+[查看本版变化](CHANGELOG.md)。三条入口可以分别使用。验证器只读已有交付，接入新格式需要显式字段映射。它不会自动替换原模型，也不会给出 L2 或 L3 评分。
 
 ## 一个可以复现的问题
 
@@ -21,7 +31,7 @@
 以下示例使用 PowerShell。发布前在 Windows 上用已安装的依赖验证了测试和运行流程。请准备 Python 3.12、Node.js 24 和 npm。在项目目录运行，所有示例和输出均留在本机。
 
 ```powershell
-git clone --branch v0.1.0 https://github.com/Iverlong/LifeCycleLab.git
+git clone --branch v0.2.0 https://github.com/Iverlong/LifeCycleLab.git
 cd LifeCycleLab
 py -3.12 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
@@ -29,6 +39,19 @@ $env:PYTHONUTF8 = "1"
 & $py -m pip install -r requirements.txt
 & $py -B -m unittest discover -s validation -p "test_*.py"
 ```
+
+### 2. 先用验证器找一个错误
+
+以下命令只需要上一步的 Python 环境。合成样例给出两份相同的计算矩阵，其中一份把求解结果从 7.5 改成了 8。
+
+```powershell
+& $py -B -m verifier examples/replay --map verifier/examples/replay.json --out local/replay
+Get-Content local/replay/feedback.json -Encoding UTF8
+```
+
+预期看到 `proven_error: 2` 和 `unknown: 1`。同一个错误导致两处不一致，分别是求解结果与矩阵、求解结果与汇总表。缺少核实实际产品工艺的材料，因此语义范围标为未知。再次运行时换一个全新的输出目录。
+
+### 3. 配置建模环境
 
 默认单元测试跳过原生求解器集成测试。完整运行还需要 [TianGong LCA CLI](https://github.com/tiangong-lca/cli) **0.4.7** 的本地计算适配器。若已有该版本，将 `TIANGONG_CLI_PACKAGE` 指向含有 `package.json` 和 `dist` 的包目录即可。新安装可用以下命令。
 
@@ -41,25 +64,37 @@ $env:CHECK_NATIVE = "1"
 
 依赖安装完成后，示例的计算过程离线运行，无需 API 密钥。当前程序直接使用该版本的本地适配器，升级 CLI 后需重新验证兼容性。
 
-### 2. 从合成台账运行到独立复算
+### 4. 从合成台账运行到独立复算
 
 ```powershell
-& $py -B lab.py freeze v010 --reason demo
-& $py -B lab.py probe sample --workspace examples/demo --lock v010
-& $py -B lab.py run sample --workspace examples/demo --lock v010
+& $py -B lab.py freeze v020 --reason demo
+& $py -B lab.py probe sample --workspace examples/demo --lock v020
+& $py -B lab.py run sample --workspace examples/demo --lock v020
 & $py -B lab.py verify sample --deep
 & $py -B validation/check_delivery.py sample
+& $py -B validation/check_extensions.py sample
 ```
 
 | 阶段 | 在做什么 | 检查点 |
 | --- | --- | --- |
-| `freeze` | 保存当前源码、背景数据、依赖版本和摘要 | `releases/v010/lock.json` |
+| `freeze` | 保存当前源码、背景数据、依赖版本和摘要 | `releases/v020/lock.json` |
 | `probe` | 在计算前检查目录、引用权限、工艺匹配与总表 | 示例为 `accepted`，3 行均可建模 |
 | `run` | 生成清单、求解工况、扰动参数、检查企业约束 | `runs/sample/seal.json` |
 | `verify --deep` | 核对封存摘要，回放活动量、原生结果及约束 | 90 个工况，8,370 次参数重算 |
 | `check_delivery.py` | 从交付文件独立复算，不导入生产模型实现 | 3 条目录、90 个模型、0 个排除项 |
 
 **重复运行**　冻结名和预检名只创建一次。若计算中断，输入、代码和运行环境未变时直接重试原 `run` 命令。新的实验换一个运行名，源码或环境改变时也要换冻结名。不要覆盖旧档。
+
+### 5. 可选的完整测试
+
+```powershell
+$env:CHECK_NATIVE = "1"
+& $py -B -m unittest discover -s validation
+& $py -B -m unittest discover -s verifier -t .
+& $py -B -m unittest discover -s compatibility
+```
+
+发布前在 Windows 上验证了 129 项建模与扩展测试、23 项验证器测试、8 项格式兼容测试。这里的测试数量只涉及本仓库提供的代码。
 
 ## 读懂结果
 
@@ -89,9 +124,9 @@ $env:CHECK_NATIVE = "1"
 
 ```powershell
 $case = "..\my-workspace"
-& $py -B lab.py probe case01 --workspace $case --lock v010 --adapter auto
+& $py -B lab.py probe case01 --workspace $case --lock v020 --adapter auto
 # 先核对预检结果，尤其是未识别、证据不足和冲突的记录
-& $py -B lab.py run case01 --workspace $case --lock v010 --adapter auto
+& $py -B lab.py run case01 --workspace $case --lock v020 --adapter auto
 & $py -B lab.py verify case01 --deep
 ```
 
@@ -113,17 +148,18 @@ flowchart LR
 
 - [core](core) 处理单位、依赖关系、共享参数、反例和约束求解。
 - [industries](industries) 识别饮品和乳品工艺，建立配方、包装及公用工程模型。
-- [datasets](datasets/background.json) 收录 26 个背景因子与 51 条来源或方法记录，包含适用范围和迁移限制。
+- [datasets](datasets/background.json) 收录 28 个背景因子与 59 条来源或方法记录，包含适用范围和迁移限制。
 - [runtime](runtime) 负责台账读取、离线求解、运行留痕与结果封存。
+- [extensions](extensions) 提供交付后的补充分析，包括消融、组合约束冲突、配对比较及温区敏感性。
 - [validation](validation) 提供合成测试及交付复算工具。外部 L2、L3 评审流程独立于本仓库。
 
 ## 适用边界
 
-**v0.1.0** 发布的是 K1b 研究快照。原样检出后，`freeze` 的 `signatures.entire` 应为 `6055e8bdae125d76284068fcc5dd8d004389d5676675b751b8fcbe2a76098520`。该摘要涵盖生产代码和背景数据，不含运行环境、测试或文档。
+**v0.2.0** 发布的是 K2b 生产快照及独立的验证工具。原样检出后，`freeze` 的 `signatures.entire` 应为 `78fb7d4f60a81a891d649f0a21ac7c5df3cb800b4136a5c0ac09c8ebc97b86cb`。该摘要涵盖生产代码和背景数据，不含独立验证器、扩展、兼容层、运行环境、测试或文档。
 
-首版覆盖常见饮品和乳品工艺，其他行业的适用性有待验证。工况数量不能代表独立产品数。计算通过只能说明所给输入与计算链条相符，不能证明工艺归类、采购因子或企业披露符合现场实际。
+内置模型覆盖常见饮品和乳品工艺，其他行业的适用性有待验证。工况数量不能代表独立产品数。计算通过只能说明所给输入与计算链条相符，不能证明工艺归类、采购因子或企业披露符合现场实际。
 
 - 缺少同年、同范围的总表时，保留产品层结果。年度产量未知时，请勿按目录行数外推企业排放。
-- 本版参数干预对产品清单重算。若要判断企业级下限是否仍成立，应变更输入并另开整轮实验。接近数值容差的价格临界点需独立复算。
+- 有可比的企业总表时，K2b 能在参数变动后复算企业约束，并区分固定偏差与重新求得的最小偏差。可行性依赖当前假设，尤其要核对工艺归类、温区、包装和价格口径。
 - 本仓库仅含合成企业样例。输入快照、运行记录和模型可能包含非公开资料，默认排除在 Git 跟踪范围外。背景资料的使用与引用需遵守对应来源条款。
 - 输出供研究筛查与取证规划，不能代替经第三方核查的产品碳足迹声明。

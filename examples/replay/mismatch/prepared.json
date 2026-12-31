@@ -1,0 +1,161 @@
+{
+  "model": {
+    "instances": [
+      {
+        "id": "x",
+        "referenceExchangeId": "0",
+        "exchanges": [
+          {
+            "id": "0",
+            "flow": {
+              "id": "finished",
+              "version": "a"
+            },
+            "kind": "Product flow",
+            "direction": "Output",
+            "unit": "piece",
+            "amount": 1
+          },
+          {
+            "id": "1",
+            "flow": {
+              "id": "clay",
+              "version": "a"
+            },
+            "kind": "Product flow",
+            "direction": "Input",
+            "unit": "kg",
+            "amount": 0.75
+          }
+        ]
+      },
+      {
+        "id": "y",
+        "referenceExchangeId": "0",
+        "exchanges": [
+          {
+            "id": "0",
+            "flow": {
+              "id": "clay",
+              "version": "a"
+            },
+            "kind": "Product flow",
+            "direction": "Output",
+            "unit": "kg",
+            "amount": 2.0
+          },
+          {
+            "id": "1",
+            "flow": {
+              "id": "gas",
+              "version": "a"
+            },
+            "kind": "Elementary flow",
+            "direction": "Output",
+            "unit": "kg",
+            "amount": 5.0
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "supplier": {
+          "instanceId": "y",
+          "exchangeId": "0"
+        },
+        "consumer": {
+          "instanceId": "x",
+          "exchangeId": "1"
+        }
+      }
+    ],
+    "reference": {
+      "instanceId": "x",
+      "exchangeId": "0"
+    }
+  },
+  "numeric": {
+    "views": [
+      {
+        "port": {
+          "instanceId": "x",
+          "exchangeId": "0"
+        },
+        "flow": {
+          "id": "finished",
+          "version": "a"
+        },
+        "unit": "piece",
+        "pivot": 1
+      },
+      {
+        "port": {
+          "instanceId": "y",
+          "exchangeId": "0"
+        },
+        "flow": {
+          "id": "clay",
+          "version": "a"
+        },
+        "unit": "kg",
+        "pivot": 2.0
+      }
+    ],
+    "inventoryAxes": [
+      {
+        "flow": {
+          "id": "gas",
+          "version": "a"
+        },
+        "unit": "kg",
+        "direction": "Output"
+      }
+    ],
+    "methodAxes": [
+      {
+        "id": "f",
+        "version": "1",
+        "unit": "Q"
+      }
+    ],
+    "a": [
+      [
+        0,
+        0
+      ],
+      [
+        0.75,
+        0
+      ]
+    ],
+    "b": [
+      [
+        0,
+        2.5
+      ]
+    ],
+    "c": [
+      [
+        4.0
+      ]
+    ],
+    "y": [
+      1.0,
+      0
+    ],
+    "reference": {
+      "port": {
+        "instanceId": "x",
+        "exchangeId": "0"
+      },
+      "flow": {
+        "id": "finished",
+        "version": "a"
+      },
+      "unit": "piece",
+      "pivot": 1
+    }
+  },
+  "modelHash": "ref"
+}

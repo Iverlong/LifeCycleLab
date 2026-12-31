@@ -1,0 +1,15 @@
+{
+  "method": {
+    "id": "f",
+    "version": "1"
+  },
+  "flows": {
+    "g": {
+      "id": "gas",
+      "version": "a",
+      "unit": "kg",
+      "direction": "Output",
+      "cf": 4
+    }
+  }
+}

@@ -12,9 +12,11 @@ def fruit(d,amount):
     allocated=d.coproduct(amount,pulp,gross,copro,'fruit')
     r.guard('juice_share',allocated,0.,1.)
     concentrate=d.route!='pressed'
-    vapour=amount*d.p('juice/concentrate','fraction',[.50,.70,.80],'浓缩移除比例','按单倍汁水分移除，补水在厂内计入',['RX-ORANGE']) if concentrate else 0.
+    vapour=amount*d.p('juice/concentrate','fraction',[.50,.70,.80],'浓缩移除比例','移除水质量除以单倍汁湿质量，补水计在厂内',['RX-ORANGE']) if concentrate else 0.
     received=amount-vapour
     r.guard('juice_dry_minimum',received-amount*gross,0.,None)
+    r.balance('juice_liquid',amount*(1.-gross),vapour+(received-amount*gross),'kg')
+    r.meter('juice_received',received,'kg')
     r.balance('juice_plant',crop,received+pulp+vapour,'kg')
     r.meter('gross_crop',crop,'kg');r.meter('fruit_residue',pulp,'kg');r.meter('concentrate_evap',vapour,'kg')
     r.meter('allocation',allocated,'fraction')
@@ -66,6 +68,31 @@ def sugar(d,values,key):
     return q
 
 
+def grain(d,fraction=1.):
+    b=d.batch*fraction;r=d.r
+    amount=b*d.p('grain/input','kg/kg',[.06,18935./140000.,.22],'谷物投料','燕麦饮工程量，杂粮和浓浆的代表性未知',['kernels'])
+    dry=amount*d.p('grain/dm','fraction',[.81,.88,.94],'谷物原料干分','采购水分待查。上游强度用干基',['crop_exp'])
+    d.inputs+=amount
+    d.take('grain_cereal',dry,'oat_dm','上游原料','谷物')
+    d.haul('grain_road',amount)
+    wet=amount*d.p('grain/reject','kg/kg',[.15,15332./42803.,.62],'滤渣湿质量比','公示三类工艺的总湿渣比，非单线实测',['kernels'])
+    trapped=wet*d.p('grain/moisture','fraction',[.65,.675,.70],'湿渣含水率','过滤与离心后含水',['kernels'])
+    retained=dry-(wet-trapped)
+    r.guard('nonnegative_extract',retained,0.,None)
+    r.balance('grain_dry',dry,retained+(wet-trapped),'kg')
+    r.meter('grain_wet',amount,'kg');r.meter('grain_retain',retained,'kg')
+    r.meter('grain_water',trapped,'kg');r.meter('grain_cake',wet,'kg')
+    d.extra_solid+=wet
+    # Assign the water present in the incoming cereal to the retained slurry.
+    total=amount-(wet-trapped)
+    r.balance('grain_hydration',amount+trapped,total+wet,'kg')
+    oil=b*d.p('grain/oil','kg/kg',[0.,3500./140000.,.045],'植物油添加量','菜籽油代理，乳化及品种待核',['kernels','oilseed'])
+    d.ingredient('rapeseed_oil',oil,'油脂')
+    d.power('mill',amount*d.p('grain/mill','kWh/kg',[.025,.12,.4],'清理磨浆分离','谷物湿基，酶解和离心服务待核',['kernels']))
+    d.heat+=b*d.p('grain/holding','MJ/kg',[.01,.038,.10],'糖化酶解保温','计主线升温以外的额外损失，酶用量待核',['kernels'])
+    return total+oil,trapped
+
+
 def build(d):
     from .dairy import milk
     b=d.batch;r=d.r;k=d.route
@@ -81,16 +108,26 @@ def build(d):
         r.guard('fruit_content',frac,0.,1.)
         r.meter('single_strength',b*frac,'kg')
         mix+=fruit(d,b*frac)
-    if k in ('tea','fruittea','milktea','coffee','latte','plant'):
-        kind='soy'if k=='plant'else 'coffee' if k in ('coffee','latte')else 'tea'
+    if k=='grain':mix,trapped=grain(d)
+    if k in ('tea','fruittea','milktea','coffee','latte','grainlatte','plant','herbal') and not(k=='plant' and d.spec.get('botanical')=='coconut'):
+        kind='soy'if k=='plant'else 'coffee' if k in ('coffee','latte','grainlatte')else 'tea'
         brew={'coffee':[.012,.026,.05],'tea':[.003,.006,.01625],'soy':[.018,.03,.060]}[kind]
         grams=d.p('dose/'+kind,'kg/kg',brew,'提取原料投料 '+kind,'按毛批量，异厂年用量只锚定数量级',['RX-TEA','RX-MULTI','RX-PROTEIN'])
         extract_mass,trapped=extract(d,kind,grams)
         mix+=extract_mass
-        if k=='plant':
+        if k=='plant' and d.spec.get('botanical')!='soy':
             fat=b*d.p('plant/coconut','kg/kg',[0.,.015,.05],'植物饮料椰肉当量','混合植物饮料情景，未证明椰肉配比')
             d.ingredient('coconut',fat,'植物蛋白')
             mix+=fat
+    if k=='plant' and d.spec.get('botanical')=='coconut':
+        fat=b*d.p('plant/pulp','kg/kg',[.04,.11,.25],'椰肉投料当量','按原料湿当量，实际用浆或粉及压榨渣另核')
+        d.ingredient('coconut',fat,'植物蛋白');mix+=fat
+    if k=='grainlatte':
+        frac=d.p('coffee/grain','fraction',[.25,.55,.82],'谷物基底占比','以燕麦饮结算基料，产线混合比例需工单')
+        if d.path=='mixed':
+            raw=frac*d.p('coffee/rawshare','fraction',[.20,.42,.75],'混合基底的乳量分数','检验存在生乳的竞争解释，非标签认定')
+            milk(d,raw*b);mix+=raw*b;frac=frac-raw
+        liquid,wet=grain(d,frac);mix+=liquid;trapped+=wet
     if k in ('latte','milktea'):
         volume=b*d.p('milk/add/'+k,'kg/kg',[.12,.31,.62]if k=='latte'else [.06,.20,.42],
                 '原乳添加量','液态奶情景，乳粉、奶精及复配脂肪待查',['RX-PROTEIN'])
@@ -102,11 +139,12 @@ def build(d):
         d.power('gas_delivery',incoming*d.p('gas/liquefy','kWh/kg',[.10,.16,.50],'外购气液化','净化、液化与压缩，外购端用电',['background/co2']),'上游原料',site=False)
         d.haul('gas_road',incoming,'misc');d.inputs+=incoming
         mix+=incoming-released
+        r.meter('gas_purchased',incoming,'kg')
         r.balance('carbonation',incoming,released+(incoming-released),'kg');r.meter('retained_gas',incoming-released,'kg')
-    if k in ('fruitdrink','fruittea','milktea','functional','flavoured','carbonated','plant','latte') or d.path=='sweet':
-        sugar_dose=[.065,.103,.132]if k=='carbonated'else [.0,.038,.075]if k in ('latte','flavoured')else [.016,.055,.09]
+    if k in ('fruitdrink','fruittea','milktea','functional','flavoured','carbonated','plant','latte','grainlatte','grain','waterice','herbal') or d.path=='sweet':
+        sugar_dose=[.10,.17,.25]if k=='waterice'else [0.,.008,.045]if k=='grain'else [.065,.103,.132]if k=='carbonated'else [.0,.038,.075]if k in ('latte','flavoured','grainlatte')else [.016,.055,.09]
         mix+=sugar(d,sugar_dose,k)
-    if k in ('fruitdrink','fruittea','milktea','functional','flavoured','carbonated','plant','latte'):
+    if k in ('fruitdrink','fruittea','milktea','functional','flavoured','carbonated','plant','latte','grainlatte','grain','waterice','herbal'):
         aux=b*d.p('flavour/'+('nonsugar'if d.path=='nonsugar'or d.spec['zero'] else 'usual'),'kg/kg',
               [.0005,.002,.006]if d.path=='nonsugar'or d.spec['zero']else [.0003,.0015,.005],
               '调味及功能辅料','高倍甜味剂、酸、盐及强化剂统用复合代理',['RX-BLEND'])
@@ -114,13 +152,21 @@ def build(d):
     blending=b-mix
     r.guard('water_input',blending,0.,None)
     r.balance('blend',mix+blending+trapped,b+trapped,'kg')
-    water(d,blending+trapped,'membrane'if k=='purified'else'raw'if not beverage else 'drink')
+    water(d,blending+trapped,'membrane'if k=='purified'else'raw'if not beverage else 'drink',solid_loss=k=='waterice')
     if beverage or k=='sterile':
-        name='low'if k in ('carbonated','flavoured')else 'milk' if k in ('milktea','latte','plant')else 'high'
+        name='low'if k in ('carbonated','flavoured')else 'milk' if k in ('milktea','latte','plant','grain','grainlatte')else 'high'
         z={'low':[20.,42.,75.],'milk':[85.,115.,140.],'high':[72.,95.,128.]}[name]
         target=d.p('drinks/temperature/'+name,'degC',z,'工艺热端 '+name,'常温到热处理温度，冷灌装与无菌路线待核',['RX-MULTI'])
-        thermal(d,target,20.,b,.00418,name='drinks',homogenise=k in ('latte','milktea','plant'),extra_cold=d.spec['cold'])
-    line='membrane' if k=='purified'else 'plain'if not beverage else 'extract' if k in ('coffee','tea','fruittea','latte','milktea')else 'blend'
+        thermal(d,target,20.,b,.00418,name='drinks',homogenise=k in ('latte','milktea','plant','grain','grainlatte'),extra_cold=d.spec['cold'])
+    if k=='waterice':
+        # Latent heat of actual frozen water plus sensible cooling upstream of hardening.
+        frozen=blending*d.p('waterice/fraction','fraction',[.65,.8,.94],'水冰凝固比','按水分中的凝固份额估计，糖度和温度影响未核',['ice'])
+        latent=frozen*.334
+        sensible=b*d.p('waterice/sensible','MJ/kg',[.093,.116,.15],'冰品显热负荷','常温至冻结点和硬化终温，不与上游冷却至常温重复',['ice'])
+        cop=d.p('waterice/COP','ratio',[1.1,1.8,2.6],'低温制冷性能','低蒸发温度与压缩机工况，另核隧道与硬化时间',index=2-d.i)
+        d.power('water_ice',(latent+sensible)/(cop*3.6))
+        r.meter('frozen_mass',frozen,'kg')
+    line='membrane' if k=='purified'else 'plain'if not beverage else 'extract' if k in ('coffee','tea','fruittea','latte','milktea','herbal','grain','grainlatte')else 'blend'
     rates={'membrane':[.008,.017,.035],'plain':[.006,.013,.027],'extract':[.014,.026,.056],'blend':[.008,.022,.045]}
     d.power('factory',b*d.p('drive/'+line,'kWh/kg',rates[line],'生产线驱动 '+line,
              '传动、过滤、调配、灌装等。另计专用供热、购水、泵送、成型和制冷',['RX-TEA','RX-MULTI']))

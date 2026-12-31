@@ -1,0 +1,18 @@
+{
+  "schema": "lcl-map/1",
+  "method": "f@1",
+  "factors": "factors.json",
+  "index": {
+    "path": "index.csv",
+    "fields": {
+      "subject": "product",
+      "scenario": "scenario",
+      "path": "folder",
+      "reported": "reported"
+    },
+    "ports": {
+      "prepared": "prepared.json",
+      "result": "result.json"
+    }
+  }
+}

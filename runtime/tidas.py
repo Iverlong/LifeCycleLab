@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+from datetime import datetime,timezone
+from hashlib import sha256
 from tempfile import TemporaryDirectory
 from uuid import NAMESPACE_URL, uuid5
 
@@ -226,7 +228,11 @@ def _runtime():
     raise RuntimeError("Install Node and TianGong LCA CLI 0.4.7 or set TIANGONG_CLI_PACKAGE")
 
 
-def solve_many(cases, root):
+def request_bytes(case):
+    return json.dumps(_request(case),ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
+
+
+def solve_many(cases, root, *, receipt=None):
     """Solve cases and publish three evaluator-ready native files under root/<case>."""
     _validate(cases)
     if not cases:
@@ -237,12 +243,16 @@ def solve_many(cases, root):
     scores = {}
     with TemporaryDirectory(dir=root, prefix=".tg-") as tmp:
         stage = Path(tmp)
+        captured={}
         for i, case in enumerate(cases):
             path = stage / f"{i}.json"
-            path.write_bytes(json.dumps(_request(case), ensure_ascii=False, allow_nan=False,
-                                        separators=(",", ":")).encode())
+            payload=request_bytes(case)
+            path.write_bytes(payload)
+            captured[case["case"]]=sha256(payload).hexdigest()
+        start=datetime.now(timezone.utc)
         result = subprocess.run([*command, str(stage), str(len(cases))], capture_output=True,
                                 encoding="utf-8", timeout=600)
+        finish=datetime.now(timezone.utc)
         if result.returncode:
             raise RuntimeError(f"TianGong batch failed: {result.stderr.strip()}")
         for i, case in enumerate(cases):
@@ -265,4 +275,9 @@ def solve_many(cases, root):
             destination.mkdir(exist_ok=True)
             for name in _FILES:
                 os.replace(stage / str(i) / name, destination / name)
+    if receipt is not None:
+        receipt.update(start=start.isoformat(),end=finish.isoformat(),count=len(cases),order=list(captured),
+            request_sha256=captured,returncode=result.returncode,backend='local/TianGong',
+            driver_sha256=sha256(Path(command[1]).read_bytes()).hexdigest(),
+            invocation=['node','native_batch.mjs','<cli-adapters>','<input-folder>',str(len(cases))])
     return scores

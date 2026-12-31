@@ -12,8 +12,10 @@ def axes(spec):
           Axis('package',PACK,'central','包装量、报废和成型服务。与饮料工艺独立取笛卡尔积。')]
     if r in JUICE:paths=('full','wet','dry','value');reason='供应商果渣移交，全部归汁、湿质量、干质量或价格比分配'
     elif r in WATER:paths=('sewer','separate','public','reuse');reason='浓水入站、清排、公用给水仅供清洗或浓水替代部分洗水'
-    elif r in ('cheese','cream')or spec.get('skim'):
+    elif r in ('cheese','cream','butter')or spec.get('skim'):
         paths=('full','wet','dry','value');reason='副产物去向、质量及价值归属'
+    elif r=='grainlatte':
+        paths=('oat','mixed');reason='燕麦饮或燕麦饮与乳的混合基底，需配料标签和过敏原证明'
     elif r in MILKY:paths=('adjusted','unadjusted');reason='脂肪蛋白校正与等质量原奶两种近似'
     elif r in ('carbonated','flavoured')and not spec['zero']:
         paths=('standard','nonsugar');reason='常规加糖或可替代配方'
@@ -36,7 +38,7 @@ class Process:
         self.book=lib;self.r=Recipe(lib,item,point);self.point=point
         self.i=LEVELS.index(point['recipe']);self.j=PACK.index(point['package'])
         self.path=point.get('path','usual')
-        self.direct_power=0.;self.heat=0.;self.shipping=0.;self.inputs=0.;self.extra_solid=0.
+        self.direct_power=0.;self.heat=0.;self.unassigned_heat=0.;self.shipping=0.;self.inputs=0.;self.extra_solid=0.
         self.co=0.;self.raw_milk=0.;self.vent=0.;self.materials={}
         self.external_water=0.;self.external_sewer=0.
         self.treatment_water=0.;self.other_loss=0.;self.milk_vapour=0.
@@ -47,7 +49,7 @@ class Process:
         if self.route in WATER:rho=1.
         elif self.route in DRY:
             rho=self.p('density/'+self.route,'kg/L',dict(frozen=[.42,.62,.88],powder=[.36,.55,.8],
-                cheese=[.96,1.04,1.15],cream=[.96,1.,1.03])[self.route],'体积质量','冻结含气量、散装密度或乳脂比例待核')
+                cheese=[.96,1.04,1.15],cream=[.96,1.,1.03],butter=[.87,.91,.95],waterice=[.75,.92,1.05])[self.route],'体积质量','冻结含气量、散装密度或乳脂比例待核')
         elif self.route in MILKY:rho=self.p('density/milk','kg/L',[1.015,1.03,1.05],'含乳饮品密度','总固形物与温度代理')
         else:rho=self.p('density/drink','kg/L',[1.,1.025,1.065],'液体密度','含糖量与工艺温度未锁定')
         if item.equivalent_unit=='kg':self.output=self.amount;self.volume=self.output/rho
@@ -108,8 +110,8 @@ class Process:
         self.take(key+'_supply',fuel,'gas_supply',stage,'供热','MJ')
         self.take(key+'_burn',fuel,'gas_burn',stage,'供热','MJ')
         if site:
-            self.r.meter('fuel',fuel,'MJ')
-            self.r.meter('useful_heat',heat,'MJ')
+            self.r.meter('fuel',fuel+self.unassigned_heat/efficiency,'MJ')
+            self.r.meter('useful_heat',heat+self.unassigned_heat,'MJ')
     def refrigerate(self):
         # Effective installed charge per tonne per year, independent of throughput data at a named facility.
         service='low' if self.route in WATER else ('cold' if self.spec['cold']else 'typical')

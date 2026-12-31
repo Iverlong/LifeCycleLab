@@ -54,11 +54,11 @@ def packing(d):
         return buy
     outer=[0.,13.,25.]
     if k in ('pet','hdpe'):
-        bulk=bool(s['explicit']and s['amount']>5.)
+        bulk=bool((s['explicit']and s['amount']>5.)or ('single'in s and s['single']>5.))
         family='large'if bulk else ('water'if route in WATER else 'standard')
         weight={'large':[200.,305.,490.],'water':[11.,15.,29.],'standard':[14.,21.,35.]}[family]
         ref=18. if bulk else .5
-        if k=='hdpe':weight=[16.,28.,49.]
+        if k=='hdpe' and not bulk:weight=[16.,28.,49.]
         mass=p('body/'+k+'/'+family,'g',weight,'瓶身净重 '+family,
                 '按参考容量的工程包络。只代表结构假设，需分离瓶身、盖、套标称量。')*(each/ref)**scaling
         mat('bottle',mass,k,shape=True)
@@ -101,7 +101,7 @@ def packing(d):
         d.power('molding',forming*injection,'包材',site=(d.path!='purchased'and k not in ('cup','glass')))
         if k in ('pet','hdpe'):
             blow=p('blow','kWh/piece',[.009,.017,.031],'吹瓶电耗','参考0.50 L一件，压缩机与供气边界待查',['SBM'])
-            d.power('blow',blow*(each/.5)**scaling*count/(1.-scrap),'包材')
+            d.power('blow',blow*(each/.5)**scaling*count/(1.-scrap),'包材',site=d.path!='purchased')
     if k not in ('can','tin'):
         d.power('film',film*p('film','kWh/kg',[.3,.6,1.2],'挤膜电力','膜料加工假设',['background/film']),'包材',site=False)
     d.power('sort',discard*p('sorting','kWh/kg',[.01,.04,.12],'报废分拣','移交后未计替代收益'),'厂废')

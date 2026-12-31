@@ -1,0 +1,15 @@
+{
+  "modelHash": "ref",
+  "preparedArtifactSha256": "c8e3faf536ceb4e400185fef57b5465a32971e88aec65d5b39a42d2a64fa7957",
+  "completeLciaScores": true,
+  "x": [
+    1,
+    0.75
+  ],
+  "g": [
+    1.875
+  ],
+  "h": [
+    8.0
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "panels": {
+    "draft_a_single_strength": {
+      "source": "RX-TEA",
+      "family": "tea_line",
+      "title": "茶饮共线项目甲稿，把苹果汁视作单倍汁",
+      "routes": [
+        "tea",
+        "fruittea"
+      ],
+      "reference": {
+        "amount": 86400000,
+        "unit": "L"
+      },
+      "observations": [
+        {
+          "channel": "tea",
+          "total": 800,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "sugar",
+          "total": 1450,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "single_strength",
+          "total": 1300,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "plant_electricity",
+          "total": 5000000,
+          "unit": "kWh",
+          "multiplier": 1
+        },
+        {
+          "channel": "water",
+          "total": 247651.8,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "按17280万瓶，每瓶0.5 L。与共线设计的工艺混合检验，口味、净化口径与公辅分摊未核。"
+    },
+    "draft_b_single_strength": {
+      "source": "tea_alt",
+      "family": "tea_line",
+      "title": "茶饮共线项目乙稿，把苹果汁视作单倍汁",
+      "routes": [
+        "tea",
+        "fruittea"
+      ],
+      "reference": {
+        "amount": 86400000,
+        "unit": "L"
+      },
+      "observations": [
+        {
+          "channel": "tea",
+          "total": 800,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "sugar",
+          "total": 1450,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "single_strength",
+          "total": 1300,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "minor",
+          "total": 63.15,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "plant_electricity",
+          "total": 5000000,
+          "unit": "kWh",
+          "multiplier": 1
+        },
+        {
+          "channel": "water",
+          "total": 248699.7,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "按17280万瓶，每瓶0.5 L。与共线设计的工艺混合检验，口味、净化口径与公辅分摊未核。假设52 t香精、11 t柠檬酸、0.15 t三氯蔗糖已覆盖所有调味辅料。"
+    },
+    "draft_a_juice_received": {
+      "source": "RX-TEA",
+      "family": "tea_line",
+      "title": "茶饮共线项目甲稿，按工厂来料比对",
+      "routes": [
+        "tea",
+        "fruittea"
+      ],
+      "reference": {
+        "amount": 86400000,
+        "unit": "L"
+      },
+      "observations": [
+        {
+          "channel": "tea",
+          "total": 800,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "sugar",
+          "total": 1450,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "juice_received",
+          "total": 1300,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "plant_electricity",
+          "total": 5000000,
+          "unit": "kWh",
+          "multiplier": 1
+        },
+        {
+          "channel": "water",
+          "total": 247651.8,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "按17280万瓶，每瓶0.5 L。与共线设计的工艺混合检验，口味、净化口径与公辅分摊未核。"
+    },
+    "draft_b_juice_received": {
+      "source": "tea_alt",
+      "family": "tea_line",
+      "title": "茶饮共线项目乙稿，按工厂来料比对",
+      "routes": [
+        "tea",
+        "fruittea"
+      ],
+      "reference": {
+        "amount": 86400000,
+        "unit": "L"
+      },
+      "observations": [
+        {
+          "channel": "tea",
+          "total": 800,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "sugar",
+          "total": 1450,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "juice_received",
+          "total": 1300,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "minor",
+          "total": 63.15,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "plant_electricity",
+          "total": 5000000,
+          "unit": "kWh",
+          "multiplier": 1
+        },
+        {
+          "channel": "water",
+          "total": 248699.7,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "按17280万瓶，每瓶0.5 L。与共线设计的工艺混合检验，口味、净化口径与公辅分摊未核。假设52 t香精、11 t柠檬酸、0.15 t三氯蔗糖已覆盖所有调味辅料。"
+    },
+    "protein": {
+      "source": "RX-PROTEIN",
+      "family": "multi_protein",
+      "title": "大豆蛋白线",
+      "routes": [
+        "plant"
+      ],
+      "reference": {
+        "amount": 30000,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "soy",
+          "total": 900,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "sugar",
+          "total": 1200,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "大豆质量、蔗糖投料与代理范围相同才可转用，椰浆与其他配方不能直接套用。"
+    },
+    "milk_equivalent": {
+      "source": "RX-PROTEIN",
+      "family": "multi_protein",
+      "title": "奶粉还原假说",
+      "routes": [
+        "milkdrink"
+      ],
+      "reference": {
+        "amount": 50000,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "raw_milk",
+          "total": 1600,
+          "unit": "t",
+          "multiplier": 8
+        }
+      ],
+      "conditions": "假定每吨奶粉折8吨生乳，不表示真实干物、采购形态或喷粉能耗相同。"
+    },
+    "vitamins": {
+      "source": "RX-PROTEIN",
+      "family": "multi_protein",
+      "title": "维生素饮料线",
+      "routes": [
+        "functional"
+      ],
+      "reference": {
+        "amount": 30000,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "sugar",
+          "total": 500,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "只检验白砂糖，相同量不能排除其他甜味剂。"
+    },
+    "soda": {
+      "source": "RX-BLEND",
+      "family": "blend",
+      "title": "碳酸气采购",
+      "routes": [
+        "carbonated"
+      ],
+      "reference": {
+        "amount": 8080,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "gas_purchased",
+          "total": 16.6,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "以瓶装合格产品为分母，先计工厂采购量再看充填损失。"
+    },
+    "juice_blend": {
+      "source": "RX-BLEND",
+      "family": "blend",
+      "title": "果汁饮料线",
+      "routes": [
+        "fruitdrink"
+      ],
+      "reference": {
+        "amount": 8300,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "sugar",
+          "total": 320,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "配料表只对比外加白糖。"
+    },
+    "multi_tea": {
+      "source": "RX-MULTI",
+      "family": "greenfield",
+      "title": "茶底投料",
+      "routes": [
+        "tea",
+        "fruittea"
+      ],
+      "reference": {
+        "amount": 40000,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "tea",
+          "total": 650,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "假设三类茶叶投入的产出均为茶饮料。"
+    },
+    "multi_coffee": {
+      "source": "RX-MULTI",
+      "family": "greenfield",
+      "title": "烘焙前咖啡投入",
+      "routes": [
+        "coffee",
+        "latte",
+        "grainlatte"
+      ],
+      "reference": {
+        "amount": 40000,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "coffee",
+          "total": 2000,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "假设生豆全部用于本组的含咖啡饮品。"
+    },
+    "cereals": {
+      "source": "kernels",
+      "family": "grain_line",
+      "title": "谷物饮料线",
+      "routes": [
+        "grain"
+      ],
+      "reference": {
+        "amount": 140000,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "grain_wet",
+          "total": 18935,
+          "unit": "t",
+          "multiplier": 1
+        },
+        {
+          "channel": "rapeseed_oil",
+          "total": 3500,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "将可比线路限制为燕麦饮，浓浆与坚果配料可能使比率失真。"
+    },
+    "line_water": {
+      "source": "RX-WATER",
+      "family": "clean_line",
+      "title": "包装饮用水扩建项目",
+      "routes": [
+        "water",
+        "mineral",
+        "purified",
+        "sterile"
+      ],
+      "reference": {
+        "amount": 35000,
+        "unit": "t"
+      },
+      "observations": [
+        {
+          "channel": "water",
+          "total": 36924.9,
+          "unit": "t",
+          "multiplier": 1
+        }
+      ],
+      "conditions": "原水36312.5 t和清洗增量612.4 t相加，假设均应计入车间新水。"
+    }
+  }
+}

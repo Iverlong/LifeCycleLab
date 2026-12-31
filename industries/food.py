@@ -70,9 +70,9 @@ def outside(lib,bundles,specs):
                        '食品原料吨，未把成品质量或包装当作原料','MWh/t')
                 if k in bat['sewer_m3_t']:
                     log('outflow',x['sewer']/m,'comparison',bat['sewer_m3_t'][k],'食品原料吨，排水按1 t/m³','m³/t')
-            if not is_dairy:
+            if not is_dairy and route!='waterice':
                 q='mineral' if route=='mineral'else 'other_water' if route in WATER else (
-                   'coffee' if route in ('coffee','latte')else 'protein' if route=='plant'else 'other')
+                   'coffee' if route in ('coffee','latte','grainlatte')else 'protein' if route in ('plant','grain')else 'other')
                 # Compare the reported general and advanced reference levels as separate upper values.
                 if route not in ('pressed','carbonated','flavoured'):
                     for tag,cap in zip(('general','advanced'),zq[q]):

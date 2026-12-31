@@ -31,20 +31,29 @@ def pressure(model,revenues,columns,*,caps=(1.,2.,3.,5.,10.,25.),max_ratio=1000.
     coeff={k:np.array([float(columns.get(j)==k)for j in r.labels])for k in members}
     require(set(columns)==set(r.labels),'unidentified production mass')
     radius=model['radius']
+    from .ratio import solve
+    direct=solve(r,radius,coeff,revenues)
+    threshold=direct.get('minimum_estimate')
     def test(value):
         a=attach(r,coeff,revenues,value)
         p=distance(a)
-        return dict(ratio=value,proof=p,allowed_at_radius=bool(p['feasible']and p['value']<=radius+1.e-9))
+        margin=radius-p['value']if p['feasible']else None
+        # A numerical tolerance must never be added to the policy radius as extra scope.
+        allowed=bool(margin is not None and margin>=0 and threshold is not None and value>=threshold)
+        return dict(ratio=value,proof=p,allowed_at_radius=allowed,margin=margin)
     trials=[test(cap)for cap in caps]
-    lo=test(1.);hi=test(max_ratio)
-    if lo['allowed_at_radius']:hi=lo;lo=None
-    elif not hi['allowed_at_radius']:lo=hi;hi=None
+    lo=hi=None
+    if threshold is None or threshold>max_ratio:
+        trial=test(max_ratio)
+        if not trial['proof']['feasible'] or trial['margin']<0:lo=trial
     else:
-        while hi['ratio']-lo['ratio']>1.e-4:
-            mid=test(.5*(hi['ratio']+lo['ratio']))
-            if mid['allowed_at_radius']:hi=mid
-            else:lo=mid
-    return dict(status='tested',radius=radius,grid=trials,last_excluded=lo,first_supported=hi,
+        # Report outward challenges apart from the actual fractional optimum.
+        if threshold>1.+1.e-7:
+            trial=test(max(1.,threshold*(1.-0.001)))
+            if not trial['proof']['feasible']or trial['margin']<0:lo=trial
+        trial=test(1. if threshold<=1. else min(max_ratio,threshold*(1.+0.001)))
+        if trial['allowed_at_radius']:hi=trial
+    return dict(status='tested',radius=radius,grid=trials,last_excluded=lo,first_supported=hi,direct=direct,
         rule='Group sales equal output. A common positive quantity per unit of income exists. Each group quantity must lie between this rate times reported net sales and the tested multiple of it. For upper-only income the lower quantity bound is removed. No opening or closing inventory, external supply, related-party or channel corrections are assumed. The ratio is not a price estimate.')
 
 
@@ -57,6 +66,10 @@ def replay(model,revenues,columns,study):
         if not v:continue
         a=attach(r,coeff,revenues,v['ratio']).elastic()
         checked.append(a.verify(v['proof'],a.unit('~slack')))
-        require(v['allowed_at_radius']==bool(v['proof']['feasible']and v['proof']['value']<=model['radius']+1.e-9),'price threshold')
+        threshold=study['direct'].get('minimum_estimate')
+        require(v['allowed_at_radius']==bool(v['proof']['feasible']and v['proof']['value']<=model['radius']
+               and threshold is not None and v['ratio']>=threshold),'price threshold')
+    from .ratio import check
+    checked.append(check(r,model['radius'],coeff,revenues,study['direct']))
     return dict(count=len(checked),residual=max(checked))
 

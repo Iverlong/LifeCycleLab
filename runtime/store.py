@@ -128,14 +128,14 @@ class Journal:
         self.file=root/'journal.json'
         self.rows=load(self.file) if self.file.exists()else []
         self.version=root.name
-    def add(self,key,text,*,call=None,observed=None,targets=None):
+    def add(self,key,text,*,call=None,observed=None,targets=None,action='compute',tool='python'):
         if any(r['stage']==key for r in self.rows):return
         entry=dict(version=self.version,session='production',kind='note',actor='assistant',stage=key,at=now(),text=text)
         if call:
             require(observed is not None,'missing result')
             body=canonical(observed).decode('utf8')
-            evidence=dict(action='compute',call=call,status='completed',output=body,targets=targets or [])
-            entry.update(tool='python',call=call,kind='tool_result',evidence=evidence)
+            evidence=dict(action=action,call=call,status='completed',output=body,targets=targets or [])
+            entry.update(tool=tool,call=call,kind='tool_result',evidence=evidence)
         self.rows.append(entry);save(self.file,self.rows)
         print(entry['at'],key,text[:91],flush=True)
     def publish(self,file):

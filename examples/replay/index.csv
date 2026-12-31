@@ -1,0 +1,3 @@
+product,scenario,folder,reported
+example,base,consistent,7.5
+example,changed,mismatch,7.5

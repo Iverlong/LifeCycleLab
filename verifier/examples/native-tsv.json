@@ -1,0 +1,19 @@
+{
+  "schema": "lcl-map/1",
+  "method": "6209b35f-9447-40b5-b68c-a1099e3674a0@01.00.000",
+  "factors": "method.json",
+  "index": {
+    "path": "runs.tsv",
+    "fields": {
+      "subject": "object_key",
+      "scenario": "variant",
+      "path": "folder",
+      "reported": "reported_value"
+    },
+    "ports": {
+      "prepared": "matrix.json",
+      "result": "solution.json",
+      "lcia": "impact.json"
+    }
+  }
+}

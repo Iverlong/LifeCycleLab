@@ -9,8 +9,10 @@ from core.contract import require,digest,canonical,tag
 from core.challenge import challenge
 from core.propagate import interventions
 from core.portfolio import replay_block
+from core.propagation_lp import propagate as carry
 from industries.factory import library
-from industries import food
+from industries import food,transfer,stress
+from core.boundary import sensitivity
 
 def prepare(data,mode):
     w=workspace.load({k:data[k]for k in workspace.FILES})
@@ -31,6 +33,8 @@ def census(w,lib,ann,book,items,profiles,gaps):
         explicit=sum(v['explicit']for v in profiles.values()),
         supplemental=len(ann['observations']),changes=len(ann['patches']),
         meters=[z['meter']for z in book['measurements']],windows=len(book['windows']),
+        conditional_tables=[dict(state=v['status'],meters=[r['meter']for r in v['observations']],windows=len(v['windows']))
+                            for v in book['linked']['scopes'].values()],
         conflicts=[dict(product=k,conflicts=v['rejected'])for k,v in profiles.items()if v['rejected']])
 
 
@@ -112,7 +116,7 @@ def values(x):
 def native(base,cases,journal,chunk=72):
     file=base/'checkpoint.json';dest=base/'delivery'/'models'
     settings=store.h(base/'session.json')
-    data=store.load(file)if file.is_file()else dict(input=settings,done={})
+    data=store.load(file)if file.is_file()else dict(input=settings,done={},operations={})
     require(data['input']==settings,'checkpoint belongs to another input')
     done=data['done'];output={};providers={}
     for start in range(0,len(cases),chunk):
@@ -124,7 +128,10 @@ def native(base,cases,journal,chunk=72):
                 require(store.tree(folder)==done[k]['files'],'changed prior output')
             else:todo.append(c)
         if todo:
-            solved=tidas.solve_many(todo,dest)
+            ticket={}
+            require(len(todo)==len(batch),'torn batch')
+            solved=tidas.solve_many(todo,dest,receipt=ticket)
+            data['operations'][str(start)]=ticket
             for k,v in solved.items():store.save(dest/k/'values.json',values(v))
         for c in batch:
             k=c['case'];folder=dest/k
@@ -134,17 +141,40 @@ def native(base,cases,journal,chunk=72):
             require(store.load(folder/'values.json')==values(numbers['amount'])and
                 math.isclose(numbers['amount'],rec['native'],rel_tol=1.e-10),'copy mismatch')
             if k not in done:done[k]=dict(case_hash=digest(c),files=store.tree(folder))
+        ticket=data['operations'][str(start)]
+        require(ticket['order']==[x['case']for x in batch],'incorrect batch record')
+        ticket['archive']=digest({c['case']:done[c['case']]['files'] for c in batch})
         store.save(file,data)
         last=batch[-1];last_id=last['case']
         residual=max(output[c['case']]['max_residual']for c in batch)
-        receipt=dict(start=start+1,end=start+len(batch),number=len(batch),largest_residual=residual,
+        receipt=dict(process=ticket['invocation'],operation=str(start),begin=ticket['start'],end_utc=ticket['end'],returncode=ticket['returncode'],archive=ticket['archive'],start=start+1,end=start+len(batch),number=len(batch),largest_residual=residual,
                   key=last_id,unit=last['unit'],computed=output[last_id]['native'],expected=last['impact'],
                   ports=output[last_id]['links'],digest=digest([done[z['case']]for z in batch]))
         journal.add('batch-'+str(start),f"批次 {start+1} 至 {start+len(batch)} 逐一复查供需连接、矩阵和气候指标。末项 {last_id} 天工返回 {receipt['computed']:.9g} kg CO₂e/{last['unit']}。批内最大差 {residual:.3g}。",
-                 call='本地天工求解，解析端口并重组矩阵与服务贡献',observed=receipt,
-                 targets=['models/'+last_id+'/prepared.json','models/'+last_id+'/result.json'])
+                 call='本地天工求解，解析端口并重组矩阵与服务贡献',observed=receipt,action='solve',tool='node',
+                 targets=['docs/execution.json','models/'+last_id+'/prepared.json','models/'+last_id+'/result.json'])
     require(set(done)==set(output)==set(v.name for v in dest.iterdir()),'unmapped native material')
-    return output
+    return output,data['operations']
+
+
+def check_operations(operations,cases,checkpoint,software):
+    import hashlib
+    seen=[]
+    script=store.ROOT/'runtime/native_batch.mjs'
+    for k in sorted(operations,key=int):
+        t=operations[k];ids=t['order']
+        require(t['driver_sha256']==store.h(script)and t['returncode']==0,'native execution failed')
+        require(int(k)==len(seen)and t['count']==len(ids)>0 and set(t['request_sha256'])==set(ids),'operation gap')
+        require(t['invocation']==['node','native_batch.mjs','<cli-adapters>','<input-folder>',str(len(ids))] and
+                t['backend']=='local/TianGong' and t['start']<=t['end'],'bad command or timestamps')
+        for i in ids:
+            c=cases[len(seen)]
+            require(c['case']==i and digest(c)==checkpoint['done'][i]['case_hash'],'changed operation order')
+            require(hashlib.sha256(tidas.request_bytes(c)).hexdigest()==t['request_sha256'][i],'native request changed')
+            seen.append(i)
+        require(t['archive']==digest({i:checkpoint['done'][i]['files']for i in ids}),'operation archive changed')
+    require(len(seen)==len(cases) and checkpoint['operations']==operations,'operation coverage')
+    return dict(count=len(operations),requests=len(seen),driver=store.h(script),cli=software['runtime']['cli'])
 
 
 def analyses(base,settings,cases,lib,B,items,profiles,book,log):
@@ -162,6 +192,11 @@ def analyses(base,settings,cases,lib,B,items,profiles,book,log):
         store.save(index,dict(key=key,digest=store.h(f)))
         return store.load(f)
     outside=phase('outside',lambda:food.outside(lib,B,profiles))
+    controls=phase('analogues',lambda:transfer.compare(lib,B,store.load(store.ROOT/'datasets/controls.json')))
+    metrics=controls['coverage']
+    log.add('analogues',f"共 {len(metrics['examined'])} 组工程对照有可比工艺。未能联合解释 {len(metrics['failures'])} 组，其中 {len(metrics['joint_only'])} 组逐项可达。共用项目和重复稿不视作独立样本。该试验不改写基准模型。",
+        call='枚举各物量表的最小不兼容组合及删项后的最小共同偏离',observed=metrics,
+        targets=['docs/analogues.json','docs/sources.json'])
     ch=phase('counterexamples',lambda:challenge(items,B,lib))
     linked=[k for k,v in ch['pairs'].items()if v['common_factors']['reversible']]
     log.add('comparison',f"先按工艺与可比功能量筛选，再保留共享供应假设。{len(ch['pairs'])} 对中有 {len(linked)} 对在基准点仅变供应强度即可逆序。未把分属两款的供应商当作必然不同。",
@@ -196,7 +231,23 @@ def analyses(base,settings,cases,lib,B,items,profiles,book,log):
     flags={k:dict(sales=v['sales']['status'],joint=v.get('additional',{}).get('proof',{}).get('value'))for k,v in other.items()}
     log.add('alternatives','额外观测与收入约束仅作为竞争解释。缺少销售额、分类不齐或同边界分母缺失时，保留缺口。未反向修改配方、产量或分摊比例。',
        call='只对可核实字段追加约束，比较前后所需容差与价格压力',observed=flags,targets=['docs/competitors.json'])
-    return outside,ch,prop,org,other
+    shifts=phase('responses',lambda:carry(lib,cases,prop,org))
+    events={k:dict(coverage=t['coverage'],strict_matches=len(t['effect']['exact']),
+            changed_floors=len(t['effect']['members']))for k,t in shifts['scopes'].items()}
+    log.add('recourse','逐个改变共享变量，重算全部受影响的工况、单位产出量和企业矩阵。在新最小偏离附近与旧容差内分别核查每行最低产量。没有同边界企业观测时不推演企业产量。',
+              call='按参数与作用范围重建联合约束，检查最小承载量是否改变',observed=events,
+              targets=['docs/responses.json','docs/enterprise.json'])
+    limits=phase('boundaries',lambda:sensitivity(org))
+    exposure={k:{level:dict(nontrivial=len(z['order']),admit=sum(bool(v)for v in z['order'].values()),checks=z['checks'])
+                for level,z in x['domains'].items()}for k,x in limits['layers'].items()}
+    log.add('submeters','对原可表示域中删除会导致冲突的非平凡组，再逐一检查每张表的单向偏移。区分固定其余原表和保留原容差的两种实验。数值不证明实际移交。',
+           call='核查逐表边界修正的最小值与原始对照',observed=exposure,targets=['docs/boundaries.json'])
+    free=phase('stress',lambda:stress.stress(lib,cases,controls,org))
+    summary={k:dict(original=v['initial'],expanded=v['expanded'],sufficient=v['minimal_releases'])for k,v in free['organization'].items()}
+    log.add('decoupling',f"分别解除清洗、设备与过程损失对配方档的绑定。{free['grid']['expected']} 次物量试验有 {free['grid']['valid']} 次在域内。复核各个释放子集并保存可行见证。没有向原生交付增加新基准模型。",
+          call='按全部组合重放物量，并重解原先的项目和企业条件',observed=dict(scopes=summary,
+                  valid=free['grid']['valid'],stream=free['grid']['stream_sha256']),targets=['docs/stress.json','docs/rules.json'])
+    return outside,ch,prop,org,other,shifts,controls,limits,free
 
 
 def manifest(label,w,items,cases,documents,claims):
@@ -273,15 +324,19 @@ def run(label,root,mode,release,annex=None):
         call='构建物料平衡，重放活动程序、服务贡献和组合覆盖',
         observed=dict(replay=checked,coverage=coverage,changed=len(revision['changed']),controls=revision['controls']),
         targets=['docs/coverage.json','docs/revision.json','docs/activities.json'])
-    trace=native(base,cases,j)
-    outside,ch,prop,org,other=analyses(base,settings,cases,lib,B,items,specs,book,j)
+    trace,operations=native(base,cases,j)
+    receipt=check_operations(operations,cases,store.load(base/'checkpoint.json'),settings['software'])
+    execution=dict(record=receipt,calls=operations,
+        limits='批次输入按生成时字节复现。命令只保留可迁移的相对描述。起止时间和成功退出为本地记录，不表示第三方认证或上游数据实测。')
+    outside,ch,prop,org,other,shifts,controls,limits,free=analyses(base,settings,cases,lib,B,items,specs,book,j)
     s=insights.summarize(w,items,specs,gaps,B,C,outside,prop,ch,org,trace)
-    crd=insights.cards(w,items,specs,gaps,B,C,lib,prop,ch,org,outside)
-    report=insights.overview(s,w,org,ch,prop,book,items,other,settings['software']['lock'])
+    crd=insights.cards(w,items,specs,gaps,B,C,lib,prop,ch,org,outside,shifts,controls,limits,free)
+    report=insights.overview(s,w,org,ch,prop,book,items,other,settings['software']['lock'],shifts,controls,limits,free)
     docs=dict(overview=report,intake=w['intake'],catalog=w['catalog'],profiles=specs,items={k:asdict(v)for k,v in items.items()},
           annex=ann,revision=revision,inventory=inv,activities=activity,rules=rules,coverage=C,sources=lib.sources,
           parameters=lib.parameters,factors=lib.factors,outside=outside,counterexamples=ch,intervention=prop,
-          denominator=book,enterprise=org,competitors=other,cards=crd,ports=trace)
+          denominator=book,enterprise=org,competitors=other,cards=crd,ports=trace,responses=shifts,analogues=controls,execution=execution,
+          boundaries=limits,stress=free)
     m=manifest(label,w,items,cases,docs,report['statements'])
     for key,value in docs.items():store.save(dest/m['documents'][key],value)
     store.save(dest/'manifest.json',m)
@@ -322,6 +377,10 @@ def deep_check(label):
     for k,v in [('rules',rules),('inventory',inv),('activities',act)]:require(digest(doc(k))==digest(v),'table mismatch '+k)
     num=tables.replay_rows(*(doc(k) for k in ('rules','inventory','activities','parameters','factors')))
     status=check_coverage(doc('coverage'),inv)
+    receipt=doc('execution');checkpoint=store.load(base/'checkpoint.json')
+    require(check_operations(receipt['calls'],cases,checkpoint,opts['software'])==receipt['record'],'execution mismatch')
+    require(all(f['delivery']['models/'+i+'/'+name]==h for i,v in checkpoint['done'].items() for name,h in v['files'].items()),
+            'bound native result changed')
     ports=doc('ports');providers={};traces={}
     for c in cases:
         k=c['case'];rec=traces[k]=reconcile.readback(dest/'models'/k,c,providers=providers)
@@ -331,6 +390,7 @@ def deep_check(label):
     require(set(traces)==set(ports)==set(inv),'missing ports')
     ch=challenge(items,B,lib);outside=food.outside(lib,B,profiles)
     require(digest(outside)==digest(doc('outside'))and digest(ch)==digest(doc('counterexamples')),'comparisons changed')
+    controls=transfer.compare(lib,B,store.load(store.ROOT/'datasets/controls.json'),doc('analogues'))
     org=doc('enterprise');checks={}
     for key,info in org.get('blocks',{}).items():
         if 'proof'in info:
@@ -343,9 +403,13 @@ def deep_check(label):
     original=doc('intervention');original['graph'].pop('see')
     require(digest(prop)==digest(original),'recalculation failed')
     s=insights.summarize(w,items,profiles,gaps,B,C,outside,prop,ch,org,traces)
-    crd=insights.cards(w,items,profiles,gaps,B,C,lib,prop,ch,org,outside)
+    shifts=carry(lib,cases,prop,org,expected=doc('responses'))
+    require(digest(shifts)==digest(doc('responses')),'unreproducible group response')
+    limits=sensitivity(org,doc('boundaries'))
+    free=stress.stress(lib,cases,controls,org,expected=doc('stress'))
+    crd=insights.cards(w,items,profiles,gaps,B,C,lib,prop,ch,org,outside,shifts,controls,limits,free)
     require(digest(crd)==digest(doc('cards')),'product card mismatch')
-    overview=insights.overview(s,w,org,ch,prop,book,items,test,opts['software']['lock'])
+    overview=insights.overview(s,w,org,ch,prop,book,items,test,opts['software']['lock'],shifts,controls,limits,free)
     require(digest(overview)==digest(doc('overview')),'summary mismatch')
     require(m==manifest(label,w,items,cases,m['documents'],overview['statements']),'incorrect manifest')
     return dict(seal=store.h(base/'seal.json'),files=len(f['delivery']),tables=num,grid=status,interventions=prop['calls'],

@@ -1,0 +1,11 @@
+enterprise_id: sample-food
+reference_year: 2024
+items:
+  - evidence_id: demo
+    title: 虚构食品厂教学台账
+    published_date: '2025-02-01'
+    source_anchor: examples/demo 目录及年度合格产量、取水总量，仅供软件演示
+    rights:
+      compute: true
+      display: true
+      parse: true

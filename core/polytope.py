@@ -85,18 +85,56 @@ class Region:
         if c is None:c=np.zeros(self.n)
         c=np.asarray(c,dtype=float)
         require(np.all(np.isfinite(c))and c.shape==(self.n,),'objective')
-        h=linprog(c,A_ub=a,b_ub=b,method='highs',options=OPTIONS)
-        if h.status==2:
-            alt=linprog(np.ones(len(b)),A_ub=np.vstack([-a.T,b]),
-                        b_ub=np.r_[np.zeros(self.n),-1.],method='highs',options=OPTIONS)
-            require(alt.success,'no infeasibility certificate '+str(alt.message))
-            proof=dict(feasible=False,dual=pack(-alt.x,self.keys))
-        else:
-            require(h.success,'LP not certified '+str(h.message))
-            proof=dict(feasible=True,value=float(c@h.x),solution=pack(h.x,self.labels),
-                       dual=pack(h.ineqlin.marginals,self.keys))
-        proof['residual']=self.verify(proof,c)
-        return proof
+        # Only a checked witness can justify a conclusion. Alternate algorithms see
+        # the same rows and tolerances. Reducing exact duplicate columns preserves
+        # the cone, objective, and every dual inequality. Re-expand before checking.
+        plan=(('highs',True),('highs-ds',False),('highs-ipm',False))
+        attempts=[];failure=[];proofs=[]
+        for compact in (False,True):
+            if compact:
+                _,first=np.unique(np.vstack((a,c)).T,axis=0,return_index=True)
+                if len(first)==self.n:break
+                first=np.sort(first)
+                matrix=a[:,first];target=c[first]
+            else:
+                matrix=a;target=c
+            for mode,pre in plan:
+                h=linprog(target,A_ub=matrix,b_ub=b,method=mode,options=dict(OPTIONS,presolve=pre))
+                status=int(h.status)
+                attempts.append(dict(method=mode,presolve=pre,status=status,columns=len(target)))
+                if status==2:
+                    break
+                if not h.success:
+                    failure.append(str(h.message));continue
+                x=h.x
+                if compact:
+                    x=np.zeros(self.n);x[first]=h.x
+                proof=dict(feasible=True,value=float(c@x),solution=pack(x,self.labels),
+                           dual=pack(h.ineqlin.marginals,self.keys))
+                try:proof['residual']=self.verify(proof,c,tol=5.e-8)
+                except ContractError as exc:
+                    failure.append(str(exc));continue
+                if len(attempts)>1:proof['retries']=attempts
+                return proof
+            if attempts[-1]['status']==2:break
+        # A solver can return an unknown status even for a separated system.
+        # Independently search the alternative cone, irrespective of status.
+        # Neither an inconclusive result nor an unbounded objective is a finding.
+        for mode,pre in plan:
+            h=linprog(np.ones(len(b)),A_ub=np.vstack([-a.T,b]),
+                        b_ub=np.r_[np.zeros(self.n),-1.],method=mode,options=dict(OPTIONS,presolve=pre))
+            proofs.append(dict(method=mode,presolve=pre,status=int(h.status)))
+            if not h.success:
+                failure.append(str(h.message));continue
+            witness=dict(feasible=False,dual=pack(-h.x,self.keys))
+            try:witness['residual']=self.verify(witness,c,tol=5.e-8)
+            except ContractError as exc:
+                failure.append(str(exc));continue
+            if len(attempts)>1:witness['retries']=attempts
+            if len(proofs)>1 or attempts[-1]['status']!=2:
+                witness['alternative']=dict(method=mode,presolve=pre,attempts=proofs)
+            return witness
+        raise ContractError('LP not certified after independent attempts. '+' / '.join(failure[:4]))
 
 
 def distance(r):
@@ -124,7 +162,13 @@ def ablate(r,groups):
         mask=np.zeros(r.n);mask[[r.index[j]for j in selected]]=1.
         removed=r.extend()
         removed.row('~off',mask,0.)
-        proof=removed.solve()
+        if full['feasible']:
+            proof=removed.solve()
+        else:
+            # A separating inequality is unchanged by adding the deletion row.
+            # Carry the old multipliers with a zero coefficient for the new row.
+            proof=dict(feasible=False,dual=dict(full['dual']),inherited='unrestricted')
+            proof['residual']=removed.verify(proof,np.zeros(r.n),tol=5.e-8)
         v=dict(deleted=proof)
         if proof['feasible']:
             require(full['feasible'],'non-monotone deletion')

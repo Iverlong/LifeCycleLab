@@ -51,7 +51,7 @@ def groups_of_interest(interval,pid):
     return out
 
 
-def cards(work,items,profiles,gaps,B,C,lib,prop,challenge,org,outside):
+def cards(work,items,profiles,gaps,B,C,lib,prop,challenge,org,outside,shifts=None,controls=None,limits=None,free=None):
     pairs=defaultdict(list);vectors=defaultdict(list)
     for k,v in sorted(challenge['pairs'].items()):
         pairs[v['left']].append(k);pairs[v['right']].append(k)
@@ -69,7 +69,7 @@ def cards(work,items,profiles,gaps,B,C,lib,prop,challenge,org,outside):
         flags=profiles[pid]['flags'].copy()
         tasks=[]
         if not row['annual']:tasks.append('核对年度、市场与货号，标出重叠记录，不能按目录行数分配销量。')
-        if not profiles[pid]['explicit'] or profiles[pid]['pack_source']=='容器代理':
+        if not profiles[pid]['explicit'] or profiles[pid]['pack_source']!='标识推断':
             tasks.append('拍摄单件正背标、净含量与生产批次，查包材清单、外箱摊量和破损退料。')
         enterprise=groups_of_interest(org,pid)
         for scope,z in enterprise.items():
@@ -115,7 +115,59 @@ def cards(work,items,profiles,gaps,B,C,lib,prop,challenge,org,outside):
         if attention:tasks.append('基准值超出外部参照。先复核生产边界、原料或成品分母和厂务范围，禁止用参照替换操作值。')
         if any(v['scope']!='exact' for v in enterprise.values()):
             tasks.append('先核对总表是否包含办公、外购半成品、代工、仓储、外销或往年结转。未对齐前，删除检验不能识别实际产量。')
-        records[pid]=dict(id=pid,status='screen',label=row['name'],unit=base['unit'],
+        reactions={}
+        for layer,t in sorted((shifts or {}).get('scopes',{}).items()):
+            trials=t['effect']['members'].get(pid,[])
+            if not trials:continue
+            reactions[layer]=dict(responses=len(trials),worst=trials[:6],
+                disappear=sum(y['removes']for y in trials),appear=sum(y['creates']for y in trials))
+            event=trials[0];p=entry(event['id'])
+            zone='原容差内'if event['domain']=='prior'else '新最小偏离附近'
+            stage='低端' if event['level']=='low' else '高端'
+            tasks.append(f"{layer} 层的{p['label']}统一取{stage}，在{zone}，本行条件下限从 {event['old']:,.2f} 变为 {event['new']:,.2f} 吨。首先复核共用参数在各厂是否可共用。")
+            if p.get('prompt'):tasks.append(p['prompt'])
+        if reactions:flags.append('产品下限随共用参数变化，不可当成已证销量')
+        checks=(controls or {}).get('products',{}).get(pid,[])
+        warnings=[];asked=set()
+        for code in checks:
+            z=controls['controls'][code]
+            if z['status']!='conflict':continue
+            warnings.append(code)
+            test=z['proof'];d=z['design']
+            key=test['ranking'][0]
+            if (d['family'],key)in asked:continue
+            asked.add((d['family'],key))
+            tasks.append(f"工艺对照《{d['title']}》的整组假设不相容，最小偏离 {test['radius']:.3%}。优先核实 {key} 的采购或表计范围，再核实其余联合投入的同期数量。不是对本款的实测。")
+        if warnings:flags.append('同类工艺的联合投入不能直接照搬，查明边界或技术差异')
+        margin={}
+        for layer,stats in sorted(enterprise.items()):
+            info=(limits or {}).get('layers',{}).get(layer)
+            if not info:continue
+            for band,report in sorted(info['domains'].items()):
+                candidates=[]
+                for field in ('own','shared'):
+                    for hit in stats[field]:
+                        code=info['keys'].get(hit['group'])
+                        options=report['order'].get(code)
+                        if not options:continue
+                        axis=options[0];q=report['queries'][code][axis]
+                        candidates.append(dict(kind=field,group=hit['group'],axis=axis,ref=code,
+                            fraction=q['fraction'],amount=q['amount'],attributes=hit['attributes']))
+                if not candidates:continue
+                # One precise link per product and layer. All feasible and infeasible cases remain in the proof.
+                best=min(candidates,key=lambda t:(t['kind']!='own',t['fraction'],t['group']))
+                margin.setdefault(layer,{})[band]=best
+                if band=='fixed':
+                    meta=info['axes'][best['axis']]
+                    direction='减少' if meta['sign']=='less' else '增加'
+                    label='，'.join(k+'='+v for k,v in sorted(best['attributes'].items()))
+                    tasks.append(f"{layer} 层保持其余可表示原表不变。若 {meta['meter']} 的模型归属可{direction} {best['amount']:,.2f} {meta['unit']}，存在不依赖 {label} 整组的方案。查该表的计量点及范围，不按单款分摊。")
+        for key in checks:
+            released=(free or {}).get('reference',{}).get(key,{}).get('minimal_releases',[])
+            if released:
+                flags.append('外部工程对照的相容性取决于参数是否联动')
+                tasks.append('取同批次配料、灌装损失、清洗和用电记录。检查工况联动能否由工单支持，不得只取各自最优档。')
+        records[pid]=dict(id=pid,status='screen',meter_dependence=margin,analogues=checks,analogue_conflicts=warnings,label=row['name'],unit=base['unit'],coupled=reactions,
             reference=base['case'],score=base['impact'],intensity=base['intensity'],basis=base['equivalent_unit'],
             point_range=[min(c['impact']for c in B[pid]),max(c['impact']for c in B[pid])],
             vectors=vectors[sig],claims=['scope','closure','linearity'],cases=len(B[pid]),
@@ -127,7 +179,7 @@ def cards(work,items,profiles,gaps,B,C,lib,prop,challenge,org,outside):
     return records
 
 
-def overview(summary,workspace,org,challenge,prop,book,items,other,lock):
+def overview(summary,workspace,org,challenge,prop,book,items,other,lock,shifts=None,controls=None,limits=None,free=None):
     s=summary
     claims={
       'scope':f"本期以整个输入目录为母集。{s['rows']} 行中 {s['completed']} 行具有可运行的厂门技术模型。只有 {s['specifications']} 行采用可解析的单件净量，目录中明确标示当年单品且引用可用的有 {s['covered_by_catalog_year']} 行。基准按功能单位及供应端数量归并得 {s['vectors']} 组，不据此推断全年实际商品或销量。",
@@ -167,10 +219,47 @@ def overview(summary,workspace,org,challenge,prop,book,items,other,lock):
         if sales['status']=='tested':
             a=sales['last_excluded'];b=sales['first_supported']
             txt.append('假设产销相等、各品类收入同边界，在原有容差范围内单独检验单位质量净价之比。')
+            t=sales['direct'].get('minimum_estimate')
+            if t is not None:txt.append(f"变量代换直接得到所需最小净价倍数约 {t:,.5f}。")
             if a:txt.append(f"最大比值上限为 {a['ratio']:.8f} 时无解。")
             if b:txt.append(f"上限为 {b['ratio']:.8f} 时有解。")
             txt.append('价格检验未叠加补表，缺库存与外购数据，不能视为实价或销量。')
         if txt:details[k]=''.join(txt)
+    linked=book.get('linked',{})
+    warning=[]
+    for h,v in sorted(linked.get('scopes',{}).items()):
+        if v['status']=='conflict':
+            warning.append(f"{v['boundary']} 同范围分母窗口不相交或仅接触，相差 {v['gap_t']:,.1f} 吨。若总数与强度不能共享分母，分支仅测试单个前提，不能接受全部前提。")
+    if linked.get('disclosures'):
+        warning.append(f"{len(linked['disclosures'])} 份总表缺少同年或同一主体的产品归属关系，不按市场外推。")
+    if warning:claims['premises']=''.join(warning)
+    notes=[]
+    for layer,v in sorted((shifts or {}).get('scopes',{}).items()):
+        n=sum(v['coverage'].values());sx=v['coverage'].get('solved',0)
+        notes.append(f"{layer} 层登记 {n} 个参数端点，有 {sx} 个改变可表示表项的约束矩阵。其中 {len(v['effect']['exact'])} 个在该子集找到不放宽总表的解，{len(v['effect']['members'])} 行的单品下限在至少一个可比范围内改变。")
+    if notes:
+        claims['coupled']=''.join(notes)+'这些均为条件反例。同一参数全局钳制到一个端点，未证明任意两个端点能够同时实现。'
+    if controls:
+        x=controls['coverage']
+        note=f"本轮配置的 {len(controls['controls'])} 组投入对照中，有 {len(x['examined'])} 组存在可比工艺，涉及 {len(x['families'])} 个项目。有 {len(x['failures'])} 组不能由同一组非负产量份额解释，其中 {len(x['joint_only'])} 组的各项单独均可达。"
+        if x['failures']:
+            worst=max(x['failures'],key=lambda k:controls['controls'][k]['proof']['radius'])
+            q=controls['controls'][worst]
+            note+=f"最大冲突为 {q['design']['title']}，各项至少需要共同容许 {q['proof']['radius']:.4%} 的相对偏差。"
+        claims['analogues']=note+'给定登记工艺、外部资料的分母与项目边界才有此判断。多稿和相同项目非独立样本，且部分输入也用于工程设定，不支持独立预测声明。'
+    if limits and limits['layers']:
+        txt=[]
+        for name,rec in sorted(limits['layers'].items()):
+            t=rec['domains']['fixed'];n=sum(bool(v)for v in t['order'].values())
+            txt.append(f"{name} 层对 {len(t['order'])} 组非空且非全体的不同必要列集合做单边变化挑战，{n} 组存在只改变一项表量就能去掉该组并同时满足其余可表示原表的解。")
+        claims['boundaries']=''.join(txt)+'必要性只在原准入容差与技术集合内定义。同一列集合的别名仅计一次。'
+    if free:
+        p=free['grid']
+        tests={k:v for k,v in free['reference'].items() if v['minimal_releases']}
+        txt=[f"另外按原生工况分别遍历三项独立工艺开关，登记 {p['expected']} 个物量组合，{p['valid']} 个通过输入域及平衡检查。解除部分或全部绑定可以使 {len(tests)} 组原先冲突的工程对照恢复相容。"]
+        for name,v in sorted(free['organization'].items()):
+            txt.append(f"{name} 层可表示表项的最小共同相对偏离由 {v['initial']:.5%} 到 {v['expanded']:.5%}。")
+        claims['release']=''.join(txt)+'这里允许多种技术混合。额外试验只用于物量关系，没有新增原生气候核算，也未将转为相容当成现场验证。'
     if details:claims['additional']=' '.join(k+' 层'+v for k,v in sorted(details.items()))
     return dict(summary=s,statements=claims,source_lock=lock,enterprise_period=workspace['intake']['year'],
         study='原料取得至灌装或成型、合格出厂。仅气候变化筛查，未做声明、鉴证、EPD或认证。',
@@ -187,6 +276,7 @@ def overview(summary,workspace,org,challenge,prop,book,items,other,lock):
           '首要服务按同一服务内供应项之和。共用数值仅由因子键判断，文献相同但参数键不同的相关性未另行施加。选定服务面对任一竞争服务，后者减前者的共同系数最坏差额就是漏查损失。先取各登记点、对手中的最大差，再选最小者。未按目录或销量加权。',
           '组织投影以合格质量为基底。列变量为该工况吨数除数值比例尺。非负，逐行A x≤b。表量假设同边界并且完整覆盖才作等式。没有工艺可表达的正总量单列，不可用剩余约束证明整表匹配。',
           '当原条件不相容，求最小非负e，使允许放宽的行满足 A x≤b+elastic×e，未授权放宽的行保持原位。再加明示小余量检验依赖。移除组即将组内权重和限制为零。能删除时非负性给出下界零。原共同解未使用的单点可直接复用删除证明。',
+          'responses 的 endpoint 计数包括无物理路径、无系数变化和无效干预。按 parameters、rules 和每个点的 bindings 重放参数，保持企业矩阵的行列顺序，更新每吨合格产出的表项。near 固定新的最小偏离加明示余量，原域可行不加。prior 保持原有容差。解中为零的产品可共用一个非负见证。用零与不高于十亿分之一比例尺的数值近零表示未检出下限，不能据此证明严格删除。',
           '分母检验按报表精度单位取原半格区间。正数半入时端点方向由倒数变换决定。若先多保留一位再半入，两个临界值向下平移0.05格。收入检验以未知统一量价比例乘各品类收入为吨数下界，乘候选倍数为上界。只有收入上界的品类只取上限。各压力单独检验，不能以易于相容为由挑选口径。',
           '可行证书为 x≥0、y≤0、Aᵀy≤c、bᵀy=cᵀx 并满足原约束。矛盾证书为 y≤0、Aᵀy≤0、bᵀy≥1。单品两端是分别优化的见证，不拼接为销量。'],
         reading=[
