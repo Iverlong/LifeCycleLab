@@ -32,6 +32,8 @@
 !/compatibility/README.md
 !/verifier/
 !/verifier/*.py
+!/verifier/v2/
+!/verifier/v2/*.py
 !/verifier/README.md
 !/verifier/examples/
 !/verifier/examples/native-tsv.json

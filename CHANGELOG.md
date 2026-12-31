@@ -1,5 +1,12 @@
 # 版本记录
 
+## [v0.3.0](https://github.com/Iverlong/LifeCycleLab/releases/tag/v0.3.0)
+
+- 发布 Verifier 2.0.0，使用 `python -m verifier.v2` 调用。保留原验证器入口和 K2b 建模代码。
+- 追踪清单投入到计算过程的路径，支持核对获准的本地 PDF 文本页，定位需要回查的物理量。
+- 增加联合工况重建、阶段贡献与对象排序检查。条件筛查和实际重算分别记录。
+- 反馈按问题合并和排序，使用 `lcl-feedback/2`。完整记录保存在本地。新增 24 项合成测试。
+
 ## [v0.2.0](https://github.com/Iverlong/LifeCycleLab/releases/tag/v0.2.0)
 
 - 新增独立验证器，按 `lcl-map/1` 从已有数值交付重建矩阵、追踪共享参数、检验约束，分别记录可证矛盾、待核疑点与未知。

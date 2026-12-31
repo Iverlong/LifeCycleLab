@@ -1,8 +1,10 @@
 # LifeCycleLab
 
-**面向企业产品目录的生命周期评价（LCA）研究工具**　·　[v0.2.0](https://github.com/Iverlong/LifeCycleLab/releases/tag/v0.2.0)　·　Python 3.12　·　Node.js 24
+**企业多产品生命周期建模与独立验证**　·　[v0.3.0](https://github.com/Iverlong/LifeCycleLab/releases/tag/v0.3.0)　·　Python 3.12
 
-给定一份企业台账，LifeCycleLab 为每条产品记录建立从原料到厂门的气候影响模型，并检查这些工艺假设能否共同解释企业披露的资源用量。当结论对某个假设敏感时，它会生成具体的补证建议。
+一项原料写进了配方表，它的上游排放也进入计算了吗？两项假设各自变化时结论都成立，一起变化呢？**Verifier V2** 从已有生命周期模型、清单和原始证据中核查这些问题，把可复现的矛盾、待核疑点和资料缺口交给建模者复查。
+
+验证器在本地运行，无需大模型 API 或天工 CLI。已有企业目录、还没有模型时，可用仓库中的 **K2b** 为支持的食品饮料工艺建立厂门模型并检验企业资源约束。
 
 [快速运行](#快速运行) · [读懂结果](#读懂结果) · [接入企业台账](#接入企业台账) · [架构与验证](#架构与验证) · [适用边界](#适用边界)
 
@@ -10,11 +12,21 @@
 
 | 我手头有什么 | 从这里开始 | 需要天工 CLI |
 | --- | --- | --- |
-| 已有可复算模型，想找出计算矛盾 | [独立验证器](verifier/README.md) · [示例数据](examples/replay) | 否 |
+| 已有可复算模型，想定位错误或核实证据 | [Verifier V2](verifier/README.md) · [合成算例](examples/replay) | 否 |
 | 旧格式的已封存企业台账 | [格式兼容层](compatibility/README.md) · [示例台账](examples/legacy) | 否 |
 | 企业目录，想生成饮品或乳品模型 | [K2b 建模](#快速运行) · [示例台账](examples/demo) | 是 |
 
 [查看本版变化](CHANGELOG.md)。三条入口可以分别使用。验证器只读已有交付，接入新格式需要显式字段映射。它不会自动替换原模型，也不会给出 L2 或 L3 评分。
+
+## V2 如何检查交付物
+
+| 问题 | 检查方法 | 需要建模者确认 |
+| --- | --- | --- |
+| 清单有投入，计算里有对应过程吗？ | [追踪物料路径](verifier/v2/inventory.py)，核对数量、单位和净影响 | 该投入是否已合并计入另一个过程 |
+| 摘录是否漏掉同一张表里的用量？ | [对齐原件](verifier/v2/alignment.py)，在获准的 PDF 页内定位摘录和附近的物理量 | 其他数字是追加工序、互斥方案还是小计 |
+| 两项参数一起变化会改变判断吗？ | [重建联合工况](verifier/v2/hybrid.py)，另列[条件筛查](verifier/v2/screen.py) | 两项变动能否同时发生，是否存在交互作用 |
+
+程序按问题归并反馈，默认给出最多 8 条，所有可证矛盾都保留。完整检查记录另存，便于追查未入选的疑点。建模者可以补证、修订、反驳或保留未知，再对新版模型复算。
 
 ## 一个可以复现的问题
 
@@ -28,16 +40,16 @@
 
 ### 1. 安装与检查
 
-以下示例使用 PowerShell。发布前在 Windows 上用已安装的依赖验证了测试和运行流程。请准备 Python 3.12、Node.js 24 和 npm。在项目目录运行，所有示例和输出均留在本机。
+以下示例使用 PowerShell。验证器只需 Python 3.12 和项目依赖。检查本地 PDF 时还需要 `pdftotext`。只有运行 K2b 建模示例才需要 Node.js 24 和 npm。
 
 ```powershell
-git clone --branch v0.2.0 https://github.com/Iverlong/LifeCycleLab.git
+git clone --branch v0.3.0 https://github.com/Iverlong/LifeCycleLab.git
 cd LifeCycleLab
 py -3.12 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 $env:PYTHONUTF8 = "1"
 & $py -m pip install -r requirements.txt
-& $py -B -m unittest discover -s validation -p "test_*.py"
+& $py -B -m unittest discover -s verifier -t .
 ```
 
 ### 2. 先用验证器找一个错误
@@ -45,11 +57,13 @@ $env:PYTHONUTF8 = "1"
 以下命令只需要上一步的 Python 环境。合成样例给出两份相同的计算矩阵，其中一份把求解结果从 7.5 改成了 8。
 
 ```powershell
-& $py -B -m verifier examples/replay --map verifier/examples/replay.json --out local/replay
-Get-Content local/replay/feedback.json -Encoding UTF8
+& $py -B -m verifier.v2 examples/replay --map verifier/examples/replay.json --out local/replay-v2
+Get-Content local/replay-v2/feedback.json -Raw -Encoding UTF8 | ConvertFrom-Json | Select-Object -ExpandProperty findings
 ```
 
 预期看到 `proven_error: 2` 和 `unknown: 1`。同一个错误导致两处不一致，分别是求解结果与矩阵、求解结果与汇总表。缺少核实实际产品工艺的材料，因此语义范围标为未知。再次运行时换一个全新的输出目录。
+
+如只需验证已有交付，可直接阅读[字段映射与反馈说明](verifier/README.md)。旧调用 `python -m verifier` 仍保留 V1 输出格式。
 
 ### 3. 配置建模环境
 
@@ -94,7 +108,7 @@ $env:CHECK_NATIVE = "1"
 & $py -B -m unittest discover -s compatibility
 ```
 
-发布前在 Windows 上验证了 129 项建模与扩展测试、23 项验证器测试、8 项格式兼容测试。这里的测试数量只涉及本仓库提供的代码。
+测试覆盖 129 项建模与扩展检查、47 项验证器检查和 8 项格式兼容检查。合成测试验证程序行为，跨行业效果仍需独立样本检验。
 
 ## 读懂结果
 
@@ -155,7 +169,7 @@ flowchart LR
 
 ## 适用边界
 
-**v0.2.0** 发布的是 K2b 生产快照及独立的验证工具。原样检出后，`freeze` 的 `signatures.entire` 应为 `78fb7d4f60a81a891d649f0a21ac7c5df3cb800b4136a5c0ac09c8ebc97b86cb`。该摘要涵盖生产代码和背景数据，不含独立验证器、扩展、兼容层、运行环境、测试或文档。
+**v0.3.0** 新增 Verifier 2.0.0，保留原 K2b 生产快照。原样检出后，`freeze` 的 `signatures.entire` 应为 `78fb7d4f60a81a891d649f0a21ac7c5df3cb800b4136a5c0ac09c8ebc97b86cb`。该摘要涵盖生产代码和背景数据，不含独立验证器、扩展、兼容层、运行环境、测试或文档。
 
 内置模型覆盖常见饮品和乳品工艺，其他行业的适用性有待验证。工况数量不能代表独立产品数。计算通过只能说明所给输入与计算链条相符，不能证明工艺归类、采购因子或企业披露符合现场实际。
 

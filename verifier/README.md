@@ -1,4 +1,4 @@
-# LifeCycleLab Verifier
+# LifeCycleLab Verifier V2
 
 给已有模型做独立复算，生成供人或智能体逐条处理的反馈。只读取交付文件，不执行交付中的代码，不调用在线模型或评测系统。建模者可采纳、反驳或保留未知，并另存修订后的交付。
 
@@ -7,7 +7,7 @@
 在仓库根目录安装 [Python 依赖](../requirements.txt) 后运行。输出目录必须不存在，且与输入目录互不包含。
 
 ```powershell
-python -B -m verifier examples/replay --map verifier/examples/replay.json --out local/verify-01
+python -B -m verifier.v2 examples/replay --map verifier/examples/replay.json --out local/verify-01
 python -B -m unittest discover -s verifier -t .
 ```
 
@@ -20,13 +20,36 @@ python -B -m unittest discover -s verifier -t .
 | `inputs.json`、`mapping.json` | 读取过的资料摘要和字段映射副本 |
 | `source.json`、`receipt.json` | 程序摘要、覆盖范围、耗时及校验信息 |
 
+## 从 V1 迁移
+
+V2 继续读取 `lcl-map/1`，输出采用 `lcl-feedback/2`。保留 V1 消费端时可继续调用 `python -m verifier`。V2 将同一问题的多条信号合并，优先保留可证矛盾，再按影响与主题选择其余建议。默认上限为 8 条，若可证矛盾超过 8 条则全部保留。
+
+- 先看 `feedback.json` 中的 `observation`、`references` 和 `verify`，回到原件判断疑点是否成立。
+- 在 `checks.json` 中查看 `raw.findings` 和 `selection`，了解哪些信号被合并或未选中。若存在可证矛盾，程序会暂停衍生的联合分析。
+- 修订时另存输入和输出，对比相同参考量与边界下的变化。反馈、路径、映射和复算文件都可能包含业务信息，应保留在本地。
+
+### 用合成测试看 V2 的三个检查
+
+在仓库根目录执行以下命令。测试使用临时数据，无需企业文件。
+
+```powershell
+python -B -m unittest -v verifier.v2.test_boundaries.Boundaries.test_missing_component
+python -B -m unittest -v verifier.v2.test_alignment.PaperTests.test_energy_context
+python -B -m unittest -v verifier.v2.test_joint
+```
+
+第一项检查清单中的胶黏剂是否能追到计算过程。缺少明确对应关系时保留未知。第二项在预热耗电的摘录附近找到冷却耗电，并排除电费金额。第三组测试包括两项变化叠加后主导阶段改变的例子。由单因素效应相加得到的候选需要再做联合求解。
+
 ## 接入已有交付
 
 复制 [CSV 映射](examples/replay.json) 或 [TSV 映射](examples/native-tsv.json)，按实际文件填写目标指标、版本、路径与列名。索引中的目录相对输入根目录解析。TSV 示例另含 LCIA 文件。数值复算至少需可对齐的原生矩阵和结果，只有报告 PDF 或产品总分时不能重建模型。更丰富的语义与约束检查还依赖清单、来源、证据表和定义明确的对应关系。数据缺失时保留未知。
 
 ## 输入约定
 
-* `lcl-map/1` 单独描述文件位置、原列名、单位、情景键及可检验的字段关系。索引路径均相对本次工作区。CSV、TSV、JSON、JSONL 和安全 YAML 保留原定位，拒绝越界路径和重复联合键。程序对 PDF 只核摘要。
+* `lcl-map/1` 单独描述文件位置、原列名、单位、情景键及可检验的字段关系。索引路径均相对本次工作区。CSV、TSV、JSON、JSONL 和安全 YAML 保留原定位，拒绝越界路径和重复联合键。
+* 物料检查使用 `base`、`inventory`、`processes` 和 `bindings`。每条绑定按清单列、单位、过程键排列。数量为正且找不到有效路径时，先确认是否已经合并核算，避免重复计入。参见[合成映射](v2/test_boundaries.py)。
+* PDF 检查需要可执行的 `pdftotext`、`receipts`、`ledger`、来源与过程的对应关系，以及 `document_policy`。仅对获准目录 `folders` 中已登记的公开文件启用 `local_public_only` 和 `require_physical_pages`。同时核对公开网址、本地文件 SHA-256、许可和 PDF 物理页码。程序不联网下载文件，也不执行 OCR。参见[授权和页内核对示例](v2/test_alignment.py)。
+* 仅凭相邻数字不能认定漏算。需检查原表脚注、单位、分母、工序是否互斥。程序无法从没有任何线索的交付中恢复完整工艺。
 * 最小接入需要目标指标及版本、原生模型索引、各行所属对象、情景、目录以及 prepared.json 和 result.json 的文件名。可附原生 LCIA 导出与 TIDAS 请求。只提供这些文件时会明确保留语义、企业范围等缺口。
 * 联合核查需要产品、清单、过程、工况、证据、物料关系等可对齐的表。迁移到其他结构需要重新做列名与语义映射，不能直接假设所有 M0 会产生同名表。包装形态和物料词表是可替换的领域词汇。它们只产生待核提示，无企业分支或特定评分判断。
 * 另有可选 `joint` 客观约束表和 `affine` 共用变量表。只接受有成员、有效边界、同量纲、允许联立的观测。具体记录结构由 test_core.py 的合成例子展示。缺少企业权重时保留未知，不把年度总量强行摊到目录行。
